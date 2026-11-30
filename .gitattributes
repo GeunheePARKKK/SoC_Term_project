@@ -1,0 +1,10 @@
+# binary files: never convert line endings
+*.rgb binary
+*.bit binary
+*.elf binary
+*.hdf binary
+*.pt binary
+*.wav binary
+*.png binary
+*.dcp binary
+*.ngc binary
