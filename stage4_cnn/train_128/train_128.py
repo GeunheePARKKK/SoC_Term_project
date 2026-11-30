@@ -164,6 +164,11 @@ def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0, bright=0.0, geo=Fa
             optimizer.step()
             tot += loss.item(); nb += 1
         schedule.step()
+        if val is None or len(val) == 0:        # --final: no validation, keep the last epoch
+            best = (None, epoch, {n: v.clone() for n, v in model.state_dict().items()}, {})
+            print(f"[{tag} seed {seed}] ep {epoch:2d}/{epochs}  loss {tot / nb:.3f}  ({time.time() - t0:.0f}s)",
+                  flush=True)
+            continue
         stats, scores, _ = evaluate(model, x[val], y[val], n_cls)
         key = (stats["macro_recall"], -F.cross_entropy(scores, y[val]).item())
         if best is None or key > best[0]:
@@ -263,6 +268,62 @@ def run_cv(args, classes, frames, y, names, groups, t0):
     print("saved:", args.out / "cv_report.json")
 
 
+def run_final(args, classes, frames, y, names, t0):
+    """board model: every photo is training data, fixed number of epochs, seed 42"""
+    n_cls = len(classes)
+    name = args.models[0]
+    spec = SPECS[name]
+    x = inputs(frames, spec[0])
+    idx = torch.arange(len(y))
+    counts = y.bincount(minlength=n_cls).tolist()
+    print("FINAL model: classes", classes, " photos per class", counts, " epochs", args.epochs,
+          " geo", args.geo, " bright", args.bright, flush=True)
+    _, epoch, state, _ = train(spec, n_cls, x, y, idx, None, args.epochs, 42, f"{name} FINAL", t0,
+                               args.bright, args.geo, args.shift)
+    model = Model(*spec, n_cls)
+    model.load_state_dict(state)
+    folder = args.out
+    if folder.exists():                       # never mix files of an older final model
+        for f in folder.rglob("*"):
+            if f.is_file():
+                f.unlink()
+    folder.mkdir(parents=True, exist_ok=True)
+    torch.save(state, folder / "model.pt")
+    export_sdk(classes, folder / "sdk", model)
+
+    # sanity: accuracy on its own training photos (should be ~100%) and the live board photos
+    train_stats, scores, pred = evaluate(model, x, y, n_cls)
+    check = []
+    for f, truth, t in load_check(args.check, classes, spec[0]):
+        with torch.inference_mode():
+            lg = model(t)[0]
+        check.append({"file": f, "truth": truth, "pred": classes[int(lg.argmax())],
+                      "logits": [round(float(v), 2) for v in lg]})
+    # parity vectors for the board test: every 10th photo (NOT held out - only checks board == PC)
+    sel = list(range(0, len(y), 10))
+    examples = [{"name": names[i], "label": int(y[i]), "predicted": int(pred[i]), "logits": scores[i].tolist()}
+                for i in sel]
+    (folder / "test_vectors.json").write_text(json.dumps({"classes": classes, "examples": examples}, indent=1))
+    report = {"final": True, "classes": classes, "folders": args.folders, "data": str(args.data),
+              "photos_per_class": counts, "photos_total": int(len(y)), "epochs": args.epochs, "seed": 42,
+              "geo": args.geo, "shift": args.shift if args.geo else 0, "bright": args.bright,
+              "model": name, "parameters": sum(q.numel() for q in model.parameters()),
+              "train_accuracy": train_stats, "extra_check": check, "train_seconds": round(time.time() - t0)}
+    (folder / "report.json").write_text(json.dumps(report, indent=1))
+    live_ok = sum(c["pred"] == c["truth"] for c in check)
+    info = (f"FINAL board model  {time.strftime('%Y-%m-%d %H:%M')}\n"
+            f"classes : {', '.join(classes)}\n"
+            f"photos  : {', '.join(f'{c} {n}' for c, n in zip(classes, counts))}  (total {len(y)}, data {args.data.name})\n"
+            f"recipe  : {name}, {args.epochs} epochs, geo={args.geo} shift={args.shift if args.geo else 0} "
+            f"bright={args.bright}, seed 42, all photos used for training\n"
+            f"check   : train {train_stats['correct']}/{train_stats['n']}, live photos {live_ok}/{len(check)}\n")
+    (folder / "MODEL_INFO.txt").write_text(info)
+    print("\n" + info, flush=True)
+    for c in check:
+        print(f"   {c['file']:28s} -> {c['pred']:9s} logits {c['logits']}", flush=True)
+    print("saved:", folder, "  (board files in sdk/)", flush=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, default=REPO / "stage3_capture" / "captures_2")
@@ -279,7 +340,12 @@ def main():
                    help="folder of extra photos <class>/<*.png> (e.g. live board frames) to classify at the end")
     p.add_argument("--cv", type=int, default=0,
                    help="K-fold cross-validation over the 10-photo groups (e.g. 5). Only evaluates, exports nothing")
+    p.add_argument("--final", action="store_true",
+                   help="board model: train on ALL photos for exactly --epochs epochs (no validation/test), "
+                        "always written to stage4_cnn/train_128/final/ (stage5 build_sw.tcl default)")
     args = p.parse_args()
+    if args.final:
+        args.out = HERE / "final"
     torch.set_num_threads(max(1, min(8, os.cpu_count() or 4)))
     t0 = time.time()
 
@@ -289,6 +355,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     if args.cv:
         return run_cv(args, classes, frames, y, names, groups, t0)
+    if args.final:
+        return run_final(args, classes, frames, y, names, t0)
     idx, val, test = [torch.from_numpy(np.flatnonzero(split == part)) for part in ("train", "val", "test")]
     (args.out / "split.json").write_text(json.dumps(
         [{"name": n, "label": int(l), "group": g, "split": s} for n, l, g, s in zip(names, y, groups, split)], indent=1))
