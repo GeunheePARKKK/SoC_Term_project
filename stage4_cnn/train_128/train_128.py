@@ -202,6 +202,67 @@ def export_sdk(classes, sdk_dir, model):
     export_weights(model, sdk_dir / "cnn_weights.h")
 
 
+def load_check(folder, classes, side):
+    """extra photos <folder>/<class>/*.png -> (file, truth, tensor)"""
+    items = []
+    if folder and folder.is_dir():
+        for cdir in sorted(d for d in folder.iterdir() if d.is_dir()):
+            for f in sorted(cdir.glob("*.png")):
+                a = np.array(Image.open(f).convert("RGB"))[None]
+                items.append((f"{cdir.name}/{f.name}", NAME_OF.get(cdir.name, cdir.name), inputs(a, side)))
+    return items
+
+
+def run_cv(args, classes, frames, y, names, groups, t0):
+    """K-fold over the 10-photo groups of every class: fold f -> test = groups g with g % K == f,
+    validation = g % K == (f+1) % K, train = the rest. One seed (42) per fold to keep the time down."""
+    K, n_cls = args.cv, len(classes)
+    if K < 3:
+        raise SystemExit("--cv needs at least 3 folds (one for test, one for validation, the rest for training)")
+    gnum = np.array([int(g.rsplit("/", 1)[1]) for g in groups])
+    name = args.models[0]
+    spec = SPECS[name]
+    x = inputs(frames, spec[0])
+    check = load_check(args.check, classes, spec[0])
+    folds = []
+    for f in range(K):
+        test_m = gnum % K == f
+        val_m = gnum % K == (f + 1) % K
+        idx = torch.from_numpy(np.flatnonzero(~test_m & ~val_m))
+        val = torch.from_numpy(np.flatnonzero(val_m))
+        test = torch.from_numpy(np.flatnonzero(test_m))
+        _, epoch, state, _ = train(spec, n_cls, x, y, idx, val, args.epochs, 42, f"{name} fold {f + 1}/{K}", t0,
+                                   args.bright, args.geo, args.shift)
+        model = Model(*spec, n_cls)
+        model.load_state_dict(state)
+        metrics, _, pred = evaluate(model, x[test], y[test], n_cls)
+        live_ok = 0
+        for _, truth, t in check:
+            with torch.inference_mode():
+                live_ok += classes[int(model(t)[0].argmax())] == truth
+        wrong = [names[i] for i, p_ in zip(test.tolist(), pred.tolist()) if p_ != int(y[i])]
+        folds.append({"fold": f + 1, "epoch": epoch, "test": metrics, "live_ok": live_ok, "live_n": len(check),
+                      "wrong": wrong})
+        print(f"==> fold {f + 1}/{K}: TEST {metrics['correct']}/{metrics['n']}  live {live_ok}/{len(check)}  "
+              f"best ep {epoch}", flush=True)
+
+    acc = np.array([fd["test"]["correct"] / fd["test"]["n"] for fd in folds])
+    conf = np.sum([np.array(fd["test"]["confusion"]) for fd in folds], axis=0)
+    live = sum(fd["live_ok"] for fd in folds), sum(fd["live_n"] for fd in folds)
+    print(f"\nCV {K}-fold  {name}  geo={args.geo} bright={args.bright} epochs={args.epochs}")
+    print(f"   accuracy per fold: {[round(float(a) * 100, 1) for a in acc]}")
+    print(f"   MEAN {acc.mean() * 100:.1f}%  (min {acc.min() * 100:.1f}%, max {acc.max() * 100:.1f}%)")
+    for k, c in enumerate(classes):
+        print(f"   {c:10s} {conf[k, k]}/{conf[k].sum()}   (row = {conf[k].tolist()})")
+    print(f"   live check over all folds: {live[0]}/{live[1]}")
+    report = {"cv": K, "model": name, "geo": args.geo, "bright": args.bright, "shift": args.shift if args.geo else 0,
+              "epochs": args.epochs, "classes": classes, "fold_accuracy": acc.tolist(), "mean_accuracy": float(acc.mean()),
+              "confusion_sum": conf.tolist(), "live_ok": live[0], "live_n": live[1], "folds": folds,
+              "train_seconds": round(time.time() - t0)}
+    (args.out / "cv_report.json").write_text(json.dumps(report, indent=1))
+    print("saved:", args.out / "cv_report.json")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, default=REPO / "stage3_capture" / "captures_2")
@@ -216,6 +277,8 @@ def main():
     p.add_argument("--shift", type=int, default=12, help="max shift in pixels for --geo (0 = no shift)")
     p.add_argument("--check", type=Path, default=HERE / "live_check",
                    help="folder of extra photos <class>/<*.png> (e.g. live board frames) to classify at the end")
+    p.add_argument("--cv", type=int, default=0,
+                   help="K-fold cross-validation over the 10-photo groups (e.g. 5). Only evaluates, exports nothing")
     args = p.parse_args()
     torch.set_num_threads(max(1, min(8, os.cpu_count() or 4)))
     t0 = time.time()
@@ -224,6 +287,8 @@ def main():
     n_cls = len(classes)
     frames, y, names, split, groups = load(args.data, args.folders, args.cap)
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.cv:
+        return run_cv(args, classes, frames, y, names, groups, t0)
     idx, val, test = [torch.from_numpy(np.flatnonzero(split == part)) for part in ("train", "val", "test")]
     (args.out / "split.json").write_text(json.dumps(
         [{"name": n, "label": int(l), "group": g, "split": s} for n, l, g, s in zip(names, y, groups, split)], indent=1))
