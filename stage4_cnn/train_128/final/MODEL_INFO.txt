@@ -1,0 +1,5 @@
+FINAL board model  2026-12-01 00:48
+classes : phone, scissors, wallet, empty
+photos  : phone 88, scissors 83, wallet 111, empty 94  (total 376, data captures_2)
+recipe  : 128_five_conv, 40 epochs, geo=True shift=12 bright=0.3, seed 42, all photos used for training
+check   : train 371/376, live photos 4/4
