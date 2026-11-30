@@ -9,6 +9,8 @@ Changes from the teammate's script
   - also writes the board files: sdk/cnn.c, sdk/cnn.h (class count + names), sdk/cnn_weights.h
   - optional --cap N: use at most N photos per class (wallet has 185, the others 100)
   - optional --bright A: random brightness x(1-A)..(1+A) and contrast per training image
+  - optional --geo: random 90-degree rotation, horizontal flip and shift (up to --shift px) per training image
+    (top-down camera: a rotated / flipped / moved object is still the same object)
   - at the end, classifies extra photos in live_check/<class>/*.png (live board frames not in the dataset)
 
 Recipe (teammate v3, 128_five_conv): input 128x128 (no downsampling), conv 12/20/28/32/32 + ReLU + maxpool, FC,
@@ -119,7 +121,29 @@ def brightness_aug(xb, amount):
     return (((xb - mean) * contrast + mean) * bright).clamp(0, 1)
 
 
-def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0, bright=0.0):
+def geo_aug(xb, shift):
+    """batched: random rot90 (k = 0..3), horizontal flip, and shift up to +-shift px (edges replicated)"""
+    out = xb.clone()
+    b = out.shape[0]
+    ks = torch.randint(0, 4, (b,))
+    for k in range(1, 4):
+        m = ks == k
+        if m.any():
+            out[m] = torch.rot90(out[m], k, dims=(2, 3))
+    m = torch.rand(b) < 0.5
+    if m.any():
+        out[m] = torch.flip(out[m], dims=(3,))
+    if shift > 0:
+        side = out.shape[-1]
+        pad = F.pad(out, (shift, shift, shift, shift), mode="replicate")
+        dx = torch.randint(-shift, shift + 1, (b,)).tolist()
+        dy = torch.randint(-shift, shift + 1, (b,)).tolist()
+        out = torch.stack([pad[i, :, shift + dy[i]:shift + dy[i] + side, shift + dx[i]:shift + dx[i] + side]
+                           for i in range(b)])
+    return out
+
+
+def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0, bright=0.0, geo=False, shift=12):
     torch.manual_seed(seed)
     model = Model(*spec, n_cls)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=0)
@@ -130,7 +154,11 @@ def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0, bright=0.0):
         tot, nb = 0.0, 0
         for selected in idx[torch.randperm(len(idx))].split(16):
             optimizer.zero_grad()
-            xb = brightness_aug(x[selected], bright) if bright > 0 else x[selected]
+            xb = x[selected]
+            if geo:
+                xb = geo_aug(xb, shift)
+            if bright > 0:
+                xb = brightness_aug(xb, bright)
             loss = F.cross_entropy(model(xb), y[selected])
             loss.backward()
             optimizer.step()
@@ -184,6 +212,8 @@ def main():
     p.add_argument("--models", nargs="+", choices=SPECS, default=["128_five_conv"])
     p.add_argument("--bright", type=float, default=0.0,
                    help="brightness augmentation amount, e.g. 0.3 = x0.7..1.3 brightness (0 = off)")
+    p.add_argument("--geo", action="store_true", help="random 90-degree rotation + flip + shift augmentation")
+    p.add_argument("--shift", type=int, default=12, help="max shift in pixels for --geo (0 = no shift)")
     p.add_argument("--check", type=Path, default=HERE / "live_check",
                    help="folder of extra photos <class>/<*.png> (e.g. live board frames) to classify at the end")
     args = p.parse_args()
@@ -205,7 +235,8 @@ def main():
         x = inputs(frames, spec[0])
         runs, best = [], None
         for seed in (42, 123):
-            key, epoch, state, stats = train(spec, n_cls, x, y, idx, val, args.epochs, seed, name, t0, args.bright)
+            key, epoch, state, stats = train(spec, n_cls, x, y, idx, val, args.epochs, seed, name, t0,
+                                             args.bright, args.geo, args.shift)
             runs.append({"seed": seed, "epoch": epoch, "validation": stats})
             if best is None or key > best[0]:
                 best = key, epoch, state, stats, seed
@@ -240,7 +271,8 @@ def main():
                     print(f"      {c['file']:28s} -> {c['pred']:9s} logits {c['logits']}", flush=True)
 
         report = {"classes": classes, "folders": args.folders, "data": str(args.data), "cap": args.cap,
-                  "bright": args.bright, "extra_check": check,
+                  "bright": args.bright, "geo": args.geo, "shift": args.shift if args.geo else 0,
+                  "epochs": args.epochs, "extra_check": check,
                   "input_size": side, "channels": channels, "gap": gap,
                   "parameters": sum(q.numel() for q in model.parameters()),
                   "counts": counts, "runs": runs, "selected_seed": seed, "selected_epoch": epoch,
