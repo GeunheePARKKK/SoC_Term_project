@@ -107,7 +107,12 @@ def main():
         out_dir = os.path.join(args.out, args.label) if args.label else args.out
         os.makedirs(out_dir, exist_ok=True)
         prefix = args.label or "frame"
-        start_idx = len([f for f in os.listdir(out_dir) if f.endswith(".png") and "_x" not in f])
+        # continue after the HIGHEST existing number (not the file count): if some photos were deleted,
+        # counting files would restart inside the used range and overwrite existing photos
+        used = [int(f[len(prefix) + 1:len(prefix) + 5]) for f in os.listdir(out_dir)
+                if f.startswith(prefix + "_") and f.endswith(".png") and "_x" not in f
+                and f[len(prefix) + 1:len(prefix) + 5].isdigit()]
+        start_idx = max(used) + 1 if used else 0
 
         for k in range(args.count):
             t0 = time.time()

@@ -21,3 +21,4 @@ stage3_capture/tools/captures/
 __pycache__/
 stage5_scanner/vivado/
 stage5_scanner/captures/
+stage4_cnn/board/vivado/
