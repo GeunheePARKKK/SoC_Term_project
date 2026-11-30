@@ -1,0 +1,519 @@
+{
+ "classes": [
+  "phone",
+  "scissors",
+  "wallet"
+ ],
+ "examples": [
+  {
+   "name": "captures_2/phone/phone_0024.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    11.916290283203125,
+    -7.998382568359375,
+    -2.5034327507019043
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0025.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    11.538408279418945,
+    -8.262003898620605,
+    -2.0182456970214844
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0029.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    12.02019214630127,
+    -8.105636596679688,
+    -2.903926134109497
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0030.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    10.178613662719727,
+    -7.563180923461914,
+    -0.8384131193161011
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0032.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    7.109470844268799,
+    -13.140888214111328,
+    2.218153953552246
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0033.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    7.589771270751953,
+    -10.938064575195312,
+    1.6991299390792847
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0034.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    6.052133560180664,
+    -12.248342514038086,
+    4.340838432312012
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0035.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    5.098752021789551,
+    -8.468046188354492,
+    1.4110924005508423
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0036.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    3.4318580627441406,
+    -8.17030143737793,
+    1.533169150352478
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0037.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    4.649438858032227,
+    -7.192502021789551,
+    0.7912515997886658
+   ]
+  },
+  {
+   "name": "captures_2/phone/phone_0099.png",
+   "label": 0,
+   "predicted": 0,
+   "logits": [
+    5.627255439758301,
+    -1.5071390867233276,
+    -3.680650234222412
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0024.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.0540804862976074,
+    2.098728656768799,
+    -2.63556170463562
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0026.png",
+   "label": 1,
+   "predicted": 0,
+   "logits": [
+    2.065783739089966,
+    0.28828659653663635,
+    -2.719862937927246
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0027.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -0.9332726001739502,
+    1.185555100440979,
+    -2.077958106994629
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0028.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.170910596847534,
+    2.5228524208068848,
+    -2.8426215648651123
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0029.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.3307976722717285,
+    2.714012622833252,
+    -2.8956687450408936
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0030.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.244816780090332,
+    2.6204886436462402,
+    -2.886652946472168
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0031.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.176945447921753,
+    2.565030336380005,
+    -2.7807912826538086
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0032.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.2239511013031006,
+    2.610602378845215,
+    -2.7628865242004395
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0033.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -2.1337101459503174,
+    2.6666505336761475,
+    -2.6791770458221436
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0034.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.8957033157348633,
+    2.2609877586364746,
+    -2.570557117462158
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0085.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.083388328552246,
+    3.698258638381958,
+    -5.110257625579834
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0086.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.15138840675354,
+    3.396195888519287,
+    -4.7245192527771
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0087.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.0685672760009766,
+    3.6609511375427246,
+    -5.073958873748779
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0088.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.0490050315856934,
+    3.600158452987671,
+    -5.018847942352295
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0090.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -0.8621329069137573,
+    3.264352321624756,
+    -4.70249605178833
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0091.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.0669565200805664,
+    3.7613348960876465,
+    -5.2788920402526855
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0092.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -0.9803886413574219,
+    3.922060489654541,
+    -5.529267311096191
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0093.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.046526551246643,
+    3.8610148429870605,
+    -5.404855251312256
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0094.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.0984888076782227,
+    3.877767562866211,
+    -5.353713035583496
+   ]
+  },
+  {
+   "name": "captures_2/scissors/scissors_0096.png",
+   "label": 1,
+   "predicted": 1,
+   "logits": [
+    -1.0269103050231934,
+    3.7593250274658203,
+    -5.309353828430176
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0033.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    2.846177577972412,
+    -8.843670845031738,
+    4.341472625732422
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0034.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    0.08327332139015198,
+    -7.570300102233887,
+    4.472064018249512
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0035.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -0.22892224788665771,
+    -7.281309127807617,
+    4.350905418395996
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0038.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -0.4980648458003998,
+    -7.7858991622924805,
+    4.810335159301758
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0039.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -0.19872412085533142,
+    -8.559696197509766,
+    5.437279224395752
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0042.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -0.7621091604232788,
+    -11.954065322875977,
+    9.265974044799805
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0043.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -2.101229667663574,
+    -10.293998718261719,
+    8.46420669555664
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0044.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.0883537530899048,
+    -11.413357734680176,
+    8.888686180114746
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0053.png",
+   "label": 2,
+   "predicted": 0,
+   "logits": [
+    6.304611682891846,
+    -12.11825942993164,
+    4.617652416229248
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0054.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    0.04775059223175049,
+    -8.901758193969727,
+    5.36827278137207
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0121.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.3260951042175293,
+    -6.951176643371582,
+    6.6341962814331055
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0124.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.9846432209014893,
+    -3.6551971435546875,
+    3.9881012439727783
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0125.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.54856276512146,
+    -4.434494972229004,
+    4.603089809417725
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0126.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.4350590705871582,
+    -4.652623176574707,
+    4.843672275543213
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0128.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.9497865438461304,
+    -5.739962100982666,
+    5.626169204711914
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0129.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -2.1525206565856934,
+    -5.848082542419434,
+    5.211607933044434
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0130.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -2.212076187133789,
+    -5.844516754150391,
+    5.288459300994873
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0132.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    0.5715103149414062,
+    -5.612314701080322,
+    4.18659782409668
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0133.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.3933472633361816,
+    -4.714644908905029,
+    4.653440952301025
+   ]
+  },
+  {
+   "name": "captures_2/wallet/wallet_0134.png",
+   "label": 2,
+   "predicted": 2,
+   "logits": [
+    -1.1641509532928467,
+    -3.5944111347198486,
+    3.427750587463379
+   ]
+  }
+ ]
+}

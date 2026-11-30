@@ -1,0 +1,142 @@
+{
+ "classes": [
+  "phone",
+  "scissors",
+  "wallet"
+ ],
+ "folders": [
+  "phone",
+  "scissors",
+  "wallet"
+ ],
+ "data": "C:\\workspace_SoC\\SoC_Term_project\\stage3_capture\\captures_2",
+ "cap": 100,
+ "input_size": 128,
+ "channels": [
+  12,
+  20,
+  28,
+  32,
+  32
+ ],
+ "gap": false,
+ "parameters": 26467,
+ "counts": {
+  "train": [
+   40,
+   43,
+   60
+  ],
+  "val": [
+   20,
+   20,
+   20
+  ],
+  "test": [
+   11,
+   20,
+   20
+  ]
+ },
+ "runs": [
+  {
+   "seed": 42,
+   "epoch": 30,
+   "validation": {
+    "correct": 60,
+    "n": 60,
+    "macro_recall": 1.0,
+    "confusion": [
+     [
+      20,
+      0,
+      0
+     ],
+     [
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      0,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "seed": 123,
+   "epoch": 27,
+   "validation": {
+    "correct": 60,
+    "n": 60,
+    "macro_recall": 1.0,
+    "confusion": [
+     [
+      20,
+      0,
+      0
+     ],
+     [
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      0,
+      20
+     ]
+    ]
+   }
+  }
+ ],
+ "selected_seed": 42,
+ "selected_epoch": 30,
+ "validation": {
+  "correct": 60,
+  "n": 60,
+  "macro_recall": 1.0,
+  "confusion": [
+   [
+    20,
+    0,
+    0
+   ],
+   [
+    0,
+    20,
+    0
+   ],
+   [
+    0,
+    0,
+    20
+   ]
+  ]
+ },
+ "test": {
+  "correct": 49,
+  "n": 51,
+  "macro_recall": 0.9666666984558105,
+  "confusion": [
+   [
+    11,
+    0,
+    0
+   ],
+   [
+    1,
+    19,
+    0
+   ],
+   [
+    1,
+    0,
+    19
+   ]
+  ]
+ },
+ "train_seconds": 17
+}

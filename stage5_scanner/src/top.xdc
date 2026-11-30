@@ -99,3 +99,12 @@ set_property PACKAGE_PIN "D21" [get_ports "lcd_data[3]"]
 set_property PACKAGE_PIN "B21" [get_ports "lcd_data[2]"]
 set_property PACKAGE_PIN "B22" [get_ports "lcd_data[1]"]
 set_property PACKAGE_PIN "H19" [get_ports "lcd_data[0]"]
+
+# ---- clocks (added 2026-11-30): before this, camera_PCLK and the 25 MHz board clock had NO timing constraint,
+#      so ~9,700 flip-flops on the camera side (capture/objdet IP, camera_to_RAM) were never timing-checked.
+#      In the bigger stage 5 design this showed up as striped columns 112..127 in the 128x128 capture.
+#      PCLK is constrained at 50 MHz (20 ns) on purpose, faster than the camera really runs, to leave margin.
+create_clock -name cam_pclk -period 20.000 [get_ports camera_PCLK]
+create_clock -name brd_clk  -period 40.000 [get_ports clk]
+# all clock-domain crossings (pclk <-> AXI 100 MHz <-> 25 MHz) use toggle / 2-3 flop synchronizers or dual-clock BRAM
+set_clock_groups -asynchronous -group [get_clocks cam_pclk] -group [get_clocks brd_clk] -group [get_clocks clk_fpga_0]

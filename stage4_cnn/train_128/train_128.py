@@ -1,0 +1,219 @@
+"""
+128x128 CNN training on the new dataset (stage3_capture/captures_2), based on the teammate's
+stage4_cnn/teammate_v3_ddr/train.py (same model, same split rule, same optimizer).
+
+Changes from the teammate's script
+  - reads the PNG folders directly (no zip), classes taken from the folder list (default: phone scissors wallet)
+  - works for any number of classes (the teammate's version had 4 hard-coded)
+  - prints progress every epoch
+  - also writes the board files: sdk/cnn.c, sdk/cnn.h (class count + names), sdk/cnn_weights.h
+  - optional --cap N: use at most N photos per class (wallet has 185, the others 100)
+
+Recipe (teammate v3, 128_five_conv): input 128x128 (no downsampling), conv 12/20/28/32/32 + ReLU + maxpool, FC,
+  AdamW lr 1e-3, cosine LR, batch 16, best validation epoch kept, seeds 42 and 123 -> best by validation.
+Split: per class, consecutive 10-photo groups; groups 2 and 7 -> test, 1 and 5 -> validation, rest -> train.
+
+Run from the repo root:
+  py -3 stage4_cnn\\train_128\\train_128.py
+  py -3 stage4_cnn\\train_128\\train_128.py --epochs 30 --cap 100
+Output: stage4_cnn\\train_128\\out\\  (written at the end of each model)
+"""
+import argparse
+import json
+import os
+import time
+from hashlib import sha256
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+from torch import nn
+from torch.nn import functional as F
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+SDK_TEMPLATE = REPO / "stage4_cnn" / "teammate_v3_ddr" / "128_five_conv" / "sdk"
+NAME_OF = {"phone": "phone", "powerbank": "power_bank", "scissors": "scissors", "wallet": "wallet"}
+SPECS = {
+    "128_five_conv": (128, (12, 20, 28, 32, 32), False),
+    "64_four_conv": (64, (12, 20, 28, 32), False),
+}
+
+
+def load(data_dir, folders, cap):
+    frames, labels, names, split, groups = [], [], [], [], []
+    seen = {}
+    for label, folder in enumerate(folders):
+        d = data_dir / folder
+        paths = sorted((p for p in d.glob("*.png") if "_x" not in p.stem),
+                       key=lambda p: int(p.stem.rsplit("_", 1)[1]))
+        if cap:
+            paths = paths[:cap]
+        if len(paths) < 60:
+            raise ValueError(f"need at least 60 photos for {folder}, found {len(paths)}")
+        for i, path in enumerate(paths):
+            group = i // 10
+            partition = "test" if group in (2, 7) else "val" if group in (1, 5) else "train"
+            with Image.open(path) as image:
+                if image.size != (128, 128):
+                    raise ValueError(f"expected 128x128: {path}")
+                rgb = np.array(image.convert("RGB"))
+            digest = sha256(rgb.tobytes()).digest()
+            if digest in seen and seen[digest] != (partition, label):
+                raise ValueError(f"identical photo in two partitions/labels: {path}")
+            seen[digest] = partition, label
+            frames.append(rgb)
+            labels.append(label)
+            names.append(f"{data_dir.name}/{folder}/{path.name}")
+            split.append(partition)
+            groups.append(f"{folder}/{group}")
+    return np.stack(frames), torch.tensor(labels), names, np.array(split), groups
+
+
+def inputs(frames, size):
+    scale = 128 // size
+    if scale != 1:
+        sums = frames.reshape(-1, size, scale, size, scale, 3).sum(axis=(2, 4), dtype=np.uint32)
+        frames = ((sums + scale ** 2 // 2) // scale ** 2).astype(np.uint8)
+    return torch.from_numpy(frames).permute(0, 3, 1, 2).contiguous().float() / 255
+
+
+class Model(nn.Module):
+    def __init__(self, size, channels, gap, n_cls):
+        super().__init__()
+        self.convs = nn.ModuleList(nn.Conv2d(a, b, 3, padding=1) for a, b in zip((3, *channels), channels))
+        self.gap = gap
+        self.fc = nn.Linear(channels[-1] * (1 if gap else (size >> len(channels)) ** 2), n_cls)
+
+    def forward(self, x):
+        for conv in self.convs:
+            x = F.max_pool2d(F.relu(conv(x)), 2)
+        return self.fc(x.mean(dim=(2, 3)) if self.gap else x.flatten(1))
+
+
+def evaluate(model, x, y, n_cls):
+    model.eval()
+    with torch.inference_mode():
+        logits = torch.cat([model(batch) for batch in x.split(16)])
+    pred = logits.argmax(1)
+    matrix = torch.bincount(y * n_cls + pred, minlength=n_cls * n_cls).reshape(n_cls, n_cls)
+    recall = (matrix.diag() / matrix.sum(1).clamp(min=1)).mean().item()
+    return {"correct": int((pred == y).sum()), "n": len(y), "macro_recall": recall,
+            "confusion": matrix.tolist()}, logits, pred
+
+
+def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0):
+    torch.manual_seed(seed)
+    model = Model(*spec, n_cls)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=0)
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+    best = None
+    for epoch in range(1, epochs + 1):
+        model.train()
+        tot, nb = 0.0, 0
+        for selected in idx[torch.randperm(len(idx))].split(16):
+            optimizer.zero_grad()
+            loss = F.cross_entropy(model(x[selected]), y[selected])
+            loss.backward()
+            optimizer.step()
+            tot += loss.item(); nb += 1
+        schedule.step()
+        stats, scores, _ = evaluate(model, x[val], y[val], n_cls)
+        key = (stats["macro_recall"], -F.cross_entropy(scores, y[val]).item())
+        if best is None or key > best[0]:
+            best = key, epoch, {n: v.clone() for n, v in model.state_dict().items()}, stats
+        print(f"[{tag} seed {seed}] ep {epoch:2d}/{epochs}  loss {tot / nb:.3f}  "
+              f"val {stats['correct']}/{stats['n']} (recall {stats['macro_recall']:.3f})  "
+              f"best ep {best[1]}  ({time.time() - t0:.0f}s)", flush=True)
+    return best
+
+
+def export_weights(model, path):
+    with path.open("w", encoding="ascii", newline="\n") as f:
+        f.write("#ifndef CNN_WEIGHTS_H\n#define CNN_WEIGHTS_H\n")
+        layers = [(f"conv{i}", conv) for i, conv in enumerate(model.convs, 1)]
+        for name, layer in [*layers, ("fc", model.fc)]:
+            for suffix, tensor in (("weight", layer.weight), ("bias", layer.bias)):
+                values = tensor.detach().flatten().tolist()
+                f.write(f"static const float {name}_{suffix}[{len(values)}] = {{\n")
+                for start in range(0, len(values), 6):
+                    f.write("    " + ", ".join(f"{v:.9e}f" for v in values[start:start + 6]) + ",\n")
+                f.write("};\n")
+        f.write("#endif\n")
+
+
+def export_sdk(classes, sdk_dir, model):
+    """teammate's 128_five_conv cnn.c / cnn.h with the class count and names changed"""
+    sdk_dir.mkdir(parents=True, exist_ok=True)
+    h = (SDK_TEMPLATE / "cnn.h").read_text()
+    h = h.replace("#define CNN_CLASSES 4", f"#define CNN_CLASSES {len(classes)}")
+    (sdk_dir / "cnn.h").write_text(h, newline="\n")
+    c = (SDK_TEMPLATE / "cnn.c").read_text()
+    old = '{ "phone", "power_bank", "scissors", "wallet" }'
+    assert old in c
+    c = c.replace(old, "{ " + ", ".join(f'"{n}"' for n in classes) + " }")
+    (sdk_dir / "cnn.c").write_text(c, newline="\n")
+    export_weights(model, sdk_dir / "cnn_weights.h")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--data", type=Path, default=REPO / "stage3_capture" / "captures_2")
+    p.add_argument("--folders", nargs="+", default=["phone", "scissors", "wallet"])
+    p.add_argument("--out", type=Path, default=HERE / "out")
+    p.add_argument("--epochs", type=int, default=30)
+    p.add_argument("--cap", type=int, default=0, help="max photos per class (0 = all)")
+    p.add_argument("--models", nargs="+", choices=SPECS, default=["128_five_conv"])
+    args = p.parse_args()
+    torch.set_num_threads(max(1, min(8, os.cpu_count() or 4)))
+    t0 = time.time()
+
+    classes = [NAME_OF.get(f, f) for f in args.folders]
+    n_cls = len(classes)
+    frames, y, names, split, groups = load(args.data, args.folders, args.cap)
+    args.out.mkdir(parents=True, exist_ok=True)
+    idx, val, test = [torch.from_numpy(np.flatnonzero(split == part)) for part in ("train", "val", "test")]
+    (args.out / "split.json").write_text(json.dumps(
+        [{"name": n, "label": int(l), "group": g, "split": s} for n, l, g, s in zip(names, y, groups, split)], indent=1))
+    counts = {part: y[ids].bincount(minlength=n_cls).tolist() for part, ids in zip(("train", "val", "test"), (idx, val, test))}
+    print("classes:", classes, " counts per class:", counts, flush=True)
+
+    for name in args.models:
+        spec = SPECS[name]
+        x = inputs(frames, spec[0])
+        runs, best = [], None
+        for seed in (42, 123):
+            key, epoch, state, stats = train(spec, n_cls, x, y, idx, val, args.epochs, seed, name, t0)
+            runs.append({"seed": seed, "epoch": epoch, "validation": stats})
+            if best is None or key > best[0]:
+                best = key, epoch, state, stats, seed
+        _, epoch, state, validation, seed = best
+        model = Model(*spec, n_cls)
+        model.load_state_dict(state)
+        metrics, scores, pred = evaluate(model, x[test], y[test], n_cls)
+
+        folder = args.out / name
+        folder.mkdir(exist_ok=True)
+        torch.save(state, folder / "model.pt")
+        export_sdk(classes, folder / "sdk", model)
+        examples = [{"name": names[i], "label": int(y[i]), "predicted": int(b), "logits": a.tolist()}
+                    for i, a, b in zip(test.tolist(), scores, pred)]
+        (folder / "test_vectors.json").write_text(json.dumps({"classes": classes, "examples": examples}, indent=1))
+        side, channels, gap = spec
+        report = {"classes": classes, "folders": args.folders, "data": str(args.data), "cap": args.cap,
+                  "input_size": side, "channels": channels, "gap": gap,
+                  "parameters": sum(q.numel() for q in model.parameters()),
+                  "counts": counts, "runs": runs, "selected_seed": seed, "selected_epoch": epoch,
+                  "validation": validation, "test": metrics, "train_seconds": round(time.time() - t0)}
+        (folder / "report.json").write_text(json.dumps(report, indent=1))
+        print(f"\n{name}: chosen seed {seed} epoch {epoch}  TEST {metrics['correct']}/{metrics['n']}  "
+              f"macro recall {metrics['macro_recall']:.3f}", flush=True)
+        for k, c in enumerate(classes):
+            row = metrics["confusion"][k]
+            print(f"   {c:10s} {row[k]}/{sum(row)}   (row = {row})", flush=True)
+        print("saved:", folder, flush=True)
+
+
+if __name__ == "__main__":
+    main()
