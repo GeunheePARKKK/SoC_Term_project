@@ -15,6 +15,23 @@ use ieee.std_logic_1164.all;
 entity term_top is
 port(
     -- Zynq PS fixed I/O (from block design)
+    DDR_addr            :   inout   std_logic_vector(14 downto 0);
+    DDR_ba              :   inout   std_logic_vector(2 downto 0);
+    DDR_cas_n           :   inout   std_logic;
+    DDR_ck_n            :   inout   std_logic;
+    DDR_ck_p            :   inout   std_logic;
+    DDR_cke             :   inout   std_logic;
+    DDR_cs_n            :   inout   std_logic;
+    DDR_dm              :   inout   std_logic_vector(3 downto 0);
+    DDR_dq              :   inout   std_logic_vector(31 downto 0);
+    DDR_dqs_n           :   inout   std_logic_vector(3 downto 0);
+    DDR_dqs_p           :   inout   std_logic_vector(3 downto 0);
+    DDR_odt             :   inout   std_logic;
+    DDR_ras_n           :   inout   std_logic;
+    DDR_reset_n         :   inout   std_logic;
+    DDR_we_n            :   inout   std_logic;
+    FIXED_IO_ddr_vrn    :   inout   std_logic;
+    FIXED_IO_ddr_vrp    :   inout   std_logic;
     FIXED_IO_mio        :   inout   std_logic_vector(53 downto 0);
     FIXED_IO_ps_clk     :   inout   std_logic;
     FIXED_IO_ps_porb    :   inout   std_logic;
@@ -41,7 +58,14 @@ port(
     TFTLCD_D            :   out     std_logic_vector(15 downto 0);
     TFTLCD_Tpower       :   out     std_logic;
 
-    LED                 :   out     std_logic_vector(7 downto 0)
+    LED                 :   out     std_logic_vector(7 downto 0);
+
+    -- Text LCD 16x2 (pins as in the 10/19 lab)
+    PUSH_0              :   in      std_logic;                      -- PUSH_G0 (Y18), low = pressed -> LCD reset
+    lcd_rs              :   out     std_logic;
+    lcd_rw              :   out     std_logic;
+    lcd_en              :   out     std_logic;
+    lcd_data            :   out     std_logic_vector(7 downto 0)
 );
 end entity;
 
@@ -49,6 +73,23 @@ architecture rtl of term_top is
 
 component system_wrapper is
 port(
+    DDR_addr            :   inout   std_logic_vector(14 downto 0);
+    DDR_ba              :   inout   std_logic_vector(2 downto 0);
+    DDR_cas_n           :   inout   std_logic;
+    DDR_ck_n            :   inout   std_logic;
+    DDR_ck_p            :   inout   std_logic;
+    DDR_cke             :   inout   std_logic;
+    DDR_cs_n            :   inout   std_logic;
+    DDR_dm              :   inout   std_logic_vector(3 downto 0);
+    DDR_dq              :   inout   std_logic_vector(31 downto 0);
+    DDR_dqs_n           :   inout   std_logic_vector(3 downto 0);
+    DDR_dqs_p           :   inout   std_logic_vector(3 downto 0);
+    DDR_odt             :   inout   std_logic;
+    DDR_ras_n           :   inout   std_logic;
+    DDR_reset_n         :   inout   std_logic;
+    DDR_we_n            :   inout   std_logic;
+    FIXED_IO_ddr_vrn    :   inout   std_logic;
+    FIXED_IO_ddr_vrp    :   inout   std_logic;
     FIXED_IO_mio        :   inout   std_logic_vector(53 downto 0);
     FIXED_IO_ps_clk     :   inout   std_logic;
     FIXED_IO_ps_porb    :   inout   std_logic;
@@ -63,7 +104,13 @@ port(
     box_y0              :   out     std_logic_vector(8 downto 0);
     box_y1              :   out     std_logic_vector(8 downto 0);
     box_color           :   out     std_logic_vector(15 downto 0);
-    box_tog             :   out     std_logic
+    box_tog             :   out     std_logic;
+    lcdclk              :   in      std_logic;
+    lcd_resetn          :   in      std_logic;
+    lcd_rs              :   out     std_logic;
+    lcd_rw              :   out     std_logic;
+    lcd_en              :   out     std_logic;
+    lcd_data            :   out     std_logic_vector(7 downto 0)
 );
 end component;
 
@@ -115,6 +162,23 @@ begin
 
 u_ps : system_wrapper
 port map(
+    DDR_addr            =>  DDR_addr,
+    DDR_ba              =>  DDR_ba,
+    DDR_cas_n           =>  DDR_cas_n,
+    DDR_ck_n            =>  DDR_ck_n,
+    DDR_ck_p            =>  DDR_ck_p,
+    DDR_cke             =>  DDR_cke,
+    DDR_cs_n            =>  DDR_cs_n,
+    DDR_dm              =>  DDR_dm,
+    DDR_dq              =>  DDR_dq,
+    DDR_dqs_n           =>  DDR_dqs_n,
+    DDR_dqs_p           =>  DDR_dqs_p,
+    DDR_odt             =>  DDR_odt,
+    DDR_ras_n           =>  DDR_ras_n,
+    DDR_reset_n         =>  DDR_reset_n,
+    DDR_we_n            =>  DDR_we_n,
+    FIXED_IO_ddr_vrn    =>  FIXED_IO_ddr_vrn,
+    FIXED_IO_ddr_vrp    =>  FIXED_IO_ddr_vrp,
     FIXED_IO_mio        =>  FIXED_IO_mio,
     FIXED_IO_ps_clk     =>  FIXED_IO_ps_clk,
     FIXED_IO_ps_porb    =>  FIXED_IO_ps_porb,
@@ -129,7 +193,13 @@ port map(
     box_y0              =>  s_box_y0,
     box_y1              =>  s_box_y1,
     box_color           =>  s_box_color,
-    box_tog             =>  s_box_tog
+    box_tog             =>  s_box_tog,
+    lcdclk              =>  clk,
+    lcd_resetn          =>  PUSH_0,
+    lcd_rs              =>  lcd_rs,
+    lcd_rw              =>  lcd_rw,
+    lcd_en              =>  lcd_en,
+    lcd_data            =>  lcd_data
 );
 
 u_camera : camera_top

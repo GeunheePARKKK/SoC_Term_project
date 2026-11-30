@@ -1,56 +1,48 @@
 /*
- * Stage 5-A : AI scanner - object detection + TFT bounding box (+ capture kept for the CNN)
+ * Stage 5-B : AI scanner - CNN result on the Text LCD (16x2)
  *
- *  capture IP @ 0x43C0_0000  (see stage3)  : 128x128 RGB frame for the CNN / dataset
- *  objdet  IP @ 0x43C2_0000                : background subtraction + bounding box
- *    0x00 CTRL   bit0 learn (W1), bit1 overlay enable, bit2 auto (draw only when present)
- *    0x04 STATUS bit0 present, bit1 bg valid, bit2 learning, [31:16] frames
- *    0x08 THRESH 0x0C MINBLK 0x10 BOX_X {x1,x0} 0x14 BOX_Y {y1,y0} 0x18 COUNT 0x1C COLOR 0x20 ID
+ *  Hardware (stage5_scanner bitstream):
+ *    capture IP @ 0x43C0_0000 : 128x128 RGB frame, pixel word 0x00RRGGBB
+ *    objdet  IP @ 0x43C2_0000 : background subtraction + TFT box (overlay OFF here, 5-A still open)
+ *    textlcd IP @ 0x43C3_0000 : 10/19 lab IP, line 1 = reg0..3, line 2 = reg4..7,
+ *                               4 chars per word, 1st char in [31:24]
+ *    DDR3 1 GB on (program runs from DDR)
  *
- *  UART1 460800 bps. Commands:
- *    b : learn background (keep the tray EMPTY)      s : status
- *    + / - : threshold up / down                     ] / [ : min blocks up / down
- *    g / r / y : box color green / red / yellow       o : toggle auto / always
- *    c : capture a 128x128 frame (binary, for tools/capture_to_png.py)
- *    i : capture IP status
- *  The board prints "OBJECT ..." / "EMPTY" whenever the detection state changes.
+ *  Runs by itself after start-up: capture -> 32x32 -> CNN -> Text LCD, repeated.
+ *    LCD line 1 : "<CLASS>    <LEVEL>"   e.g. "SCISSORS  DANGER"
+ *    LCD line 2 : "score 4.93  16ms"
+ *  UART1 460800 bps prints the same result line as stage 4 (tools/cnn_board.py still works):
+ *    PRED <name> <k>  logits ...  cap_us .. ds_us .. cnn_us ..
+ *  Keys: a = auto on/off, l = auto on, p = one prediction, c = capture frame, t = test vector, i = status
  */
 #include "xparameters.h"
 #include "xil_io.h"
 #include "xuartps_hw.h"
+#include "xtime_l.h"
+#include "cnn.h"
 
 #define UART_BASE       XPAR_PS7_UART_1_BASEADDR
+#define UART_CD         31u     /* 100 MHz / (31 * 7) = 460,829 bps */
+#define UART_BDIV       6u
 
 #define CAP_BASE        0x43C00000u
 #define CAP_CTRL        (CAP_BASE + 0x00000u)
 #define CAP_ID          (CAP_BASE + 0x00004u)
-#define CAP_INFO        (CAP_BASE + 0x00008u)
 #define CAP_PIXEL(i)    (CAP_BASE + 0x10000u + 4u * (u32)(i))
 #define IMG_W           128
 #define IMG_H           128
 
 #define OD_BASE         0x43C20000u
 #define OD_CTRL         (OD_BASE + 0x00u)
-#define OD_STATUS       (OD_BASE + 0x04u)
-#define OD_THRESH       (OD_BASE + 0x08u)
-#define OD_MINBLK       (OD_BASE + 0x0Cu)
-#define OD_BOX_X        (OD_BASE + 0x10u)
-#define OD_BOX_Y        (OD_BASE + 0x14u)
-#define OD_COUNT        (OD_BASE + 0x18u)
-#define OD_COLOR        (OD_BASE + 0x1Cu)
 #define OD_ID           (OD_BASE + 0x20u)
 
-#define OD_CTRL_LEARN   0x1u
-#define OD_CTRL_ENABLE  0x2u
-#define OD_CTRL_AUTO    0x4u
+#define LCD_BASE        0x43C30000u
+#define LCD_REG(n)      (LCD_BASE + 4u * (u32)(n))
 
-/* TFT RGB565 used by the overlay: R = [4:0], G = [10:5], B = [15:11] */
-#define TFT_GREEN       0x07E0u
-#define TFT_RED         0x001Fu
-#define TFT_YELLOW      0x07FFu
-
-#define UART_CD         31u     /* 100 MHz / (31 * 7) = 460,829 bps */
-#define UART_BDIV       6u
+static uint8_t      capture128[CNN_CAPTURE_BYTES];
+static uint8_t      rgb32[CNN_IMAGE_BYTES];
+static CnnWorkspace work;
+static float        logits[CNN_CLASSES];
 
 /*------------------------------------------------------------------ UART */
 static void uart_init_fast(void)
@@ -74,15 +66,88 @@ static void put_dec(u32 v)
     while (v && n < 10) { b[n++] = (char)('0' + v % 10); v /= 10; }
     while (n) put_c(b[--n]);
 }
-static int uart_has_data(void) { return XUartPs_IsReceiveData(UART_BASE); }
-
-static void delay_ms(u32 ms)
+static void put_f3(float f)
 {
-    volatile u32 i;
-    while (ms--) for (i = 0; i < 100000u; i++) ;   /* roughly 1 ms at 667 MHz, no cache tuning */
+    u32 v;
+    if (f < 0.0f) { put_c('-'); f = -f; }
+    v = (u32)(f * 1000.0f + 0.5f);
+    put_dec(v / 1000u); put_c('.');
+    put_c((char)('0' + (v / 100u) % 10u)); put_c((char)('0' + (v / 10u) % 10u)); put_c((char)('0' + v % 10u));
+}
+static u32 float_bits(float f) { union { float f; u32 u; } x; x.f = f; return x.u; }
+static u32 us_since(XTime t0) { XTime t1; XTime_GetTime(&t1); return (u32)((t1 - t0) / (COUNTS_PER_SECOND / 1000000u)); }
+
+/*------------------------------------------------------------------ Text LCD */
+/* write one 16-char line (shorter strings are padded with spaces) */
+static void lcd_line(int line, const char *s)
+{
+    char buf[16];
+    int i, r, len = 1;
+    for (i = 0; i < 16; i++) {
+        char c = (len && s[i]) ? s[i] : (len = 0, ' ');
+        if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
+        buf[i] = c;
+    }
+    for (r = 0; r < 4; r++) {
+        u32 w = ((u32)(u8)buf[4 * r] << 24) | ((u32)(u8)buf[4 * r + 1] << 16) |
+                ((u32)(u8)buf[4 * r + 2] << 8) | (u32)(u8)buf[4 * r + 3];
+        Xil_Out32(LCD_REG(line * 4 + r), w);
+    }
 }
 
-/*------------------------------------------------------------------ capture (stage 3) */
+/* small string helpers (no libc printf needed) */
+static int s_cpy(char *d, int at, const char *s) { while (*s && at < 16) d[at++] = *s++; return at; }
+static int s_dec(char *d, int at, u32 v)
+{
+    char b[11]; int n = 0;
+    if (v == 0) b[n++] = '0';
+    while (v && n < 10) { b[n++] = (char)('0' + v % 10); v /= 10; }
+    while (n && at < 16) d[at++] = b[--n];
+    return at;
+}
+static int s_eq(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+
+/* airport-scanner level per class */
+static const char *level_of(const char *name)
+{
+    if (s_eq(name, "scissors"))   return "DANGER";
+    if (s_eq(name, "power_bank")) return "CHECK";
+    return "SAFE";
+}
+
+static void lcd_show_result(int best, u32 cnn_us)
+{
+    char l1[17], l2[17];
+    const char *name = cnn_class_names[best], *lev = level_of(name);
+    int i, at, lv;
+    float sc = logits[best];
+    u32 v;
+    for (i = 0; i < 16; i++) { l1[i] = ' '; l2[i] = ' '; }
+    l1[16] = l2[16] = 0;
+
+    /* line 1: class name left, level right */
+    at = 0;
+    for (i = 0; name[i] && at < 16; i++) l1[at++] = (name[i] == '_') ? ' ' : name[i];
+    for (lv = 0; lev[lv]; lv++) ;
+    s_cpy(l1, 16 - lv, lev);
+
+    /* line 2: "SCORE 4.93 16MS" */
+    at = s_cpy(l2, 0, "SCORE ");
+    if (sc < 0.0f) { l2[at++] = '-'; sc = -sc; }
+    v = (u32)(sc * 100.0f + 0.5f);
+    at = s_dec(l2, at, v / 100u);
+    l2[at++] = '.';
+    l2[at++] = (char)('0' + (v / 10u) % 10u);
+    l2[at++] = (char)('0' + v % 10u);
+    at++;
+    at = s_dec(l2, at, (cnn_us + 500u) / 1000u);
+    s_cpy(l2, at, "MS");
+
+    lcd_line(0, l1);
+    lcd_line(1, l2);
+}
+
+/*------------------------------------------------------------------ capture */
 static int capture_frame(void)
 {
     volatile u32 t = 0;
@@ -90,106 +155,124 @@ static int capture_frame(void)
     while ((Xil_In32(CAP_CTRL) & 1u) == 0u) { if (++t > 200000000u) return -1; }
     return 0;
 }
-static void send_frame(void)
+static void read_frame(void)
 {
     u32 i, p;
-    put_s("FRAME "); put_dec(Xil_In32(CAP_CTRL) >> 16);
-    put_c(' '); put_dec(IMG_W); put_c(' '); put_dec(IMG_H); put_s("\r\n");
     for (i = 0; i < (u32)(IMG_W * IMG_H); i++) {
         p = Xil_In32(CAP_PIXEL(i));
-        put_c((char)((p >> 16) & 0xFF)); put_c((char)((p >> 8) & 0xFF)); put_c((char)(p & 0xFF));
+        capture128[3 * i + 0] = (uint8_t)(p >> 16);
+        capture128[3 * i + 1] = (uint8_t)(p >> 8);
+        capture128[3 * i + 2] = (uint8_t)(p);
     }
+}
+static void send_frame(void)
+{
+    u32 i;
+    put_s("FRAME "); put_dec(Xil_In32(CAP_CTRL) >> 16);
+    put_c(' '); put_dec(IMG_W); put_c(' '); put_dec(IMG_H); put_s("\r\n");
+    for (i = 0; i < CNN_CAPTURE_BYTES; i++) put_c((char)capture128[i]);
     put_s("END\r\n");
 }
 
-/*------------------------------------------------------------------ objdet */
-static u32 od_ctrl = OD_CTRL_ENABLE | OD_CTRL_AUTO;
-
-static void od_print_status(void)
+/*------------------------------------------------------------------ CNN */
+static int argmax(void)
 {
-    u32 st = Xil_In32(OD_STATUS), bx = Xil_In32(OD_BOX_X), by = Xil_In32(OD_BOX_Y);
-    put_s("[objdet] present="); put_c((st & 1) ? '1' : '0');
-    put_s(" bg=");       put_c((st & 2) ? '1' : '0');
-    put_s(" learning="); put_c((st & 4) ? '1' : '0');
-    put_s(" blocks=");   put_dec(Xil_In32(OD_COUNT));
-    put_s(" box x ");    put_dec(bx & 0xFFFF); put_s(".."); put_dec(bx >> 16);
-    put_s(" y ");        put_dec(by & 0xFFFF); put_s(".."); put_dec(by >> 16);
-    put_s(" thresh=");   put_dec(Xil_In32(OD_THRESH));
-    put_s(" minblk=");   put_dec(Xil_In32(OD_MINBLK));
-    put_s(" mode=");     put_s((od_ctrl & OD_CTRL_AUTO) ? "auto" : "always");
-    put_s(" frames=");   put_dec(st >> 16);
+    int k, best = 0;
+    for (k = 1; k < CNN_CLASSES; k++) if (logits[k] > logits[best]) best = k;
+    return best;
+}
+
+static void predict_live(void)
+{
+    XTime t0;
+    u32 cap_us, ds_us, cnn_us;
+    int k, best;
+
+    XTime_GetTime(&t0);
+    if (capture_frame() != 0) { put_s("ERR timeout (camera not streaming?)\r\n"); lcd_line(0, "CAMERA ERROR"); return; }
+    read_frame();
+    cap_us = us_since(t0);
+    XTime_GetTime(&t0);
+    cnn_downsample(capture128, rgb32);
+    ds_us = us_since(t0);
+    XTime_GetTime(&t0);
+    cnn_predict(rgb32, &work, logits);
+    cnn_us = us_since(t0);
+
+    best = argmax();
+    lcd_show_result(best, ds_us + cnn_us);
+
+    put_s("PRED "); put_s(cnn_class_names[best]); put_c(' '); put_dec((u32)best);
+    put_s("  logits");
+    for (k = 0; k < CNN_CLASSES; k++) { put_c(' '); put_f3(logits[k]); }
+    put_s("  cap_us "); put_dec(cap_us);
+    put_s(" ds_us ");   put_dec(ds_us);
+    put_s(" cnn_us ");  put_dec(cnn_us);
     put_s("\r\n");
 }
 
-static void od_learn(void)
+static void test_vector(void)
 {
-    u32 t = 0;
-    put_s("[objdet] learning background - keep the tray empty...\r\n");
-    Xil_Out32(OD_CTRL, od_ctrl | OD_CTRL_LEARN);
-    delay_ms(50);
-    while ((Xil_In32(OD_STATUS) & 4u) && t < 100) { delay_ms(20); t++; }   /* wait until learned */
-    put_s("[objdet] background ready\r\n");
+    XTime t0;
+    u32 i, us;
+    int k;
+    put_s("READY\r\n");
+    for (i = 0; i < CNN_CAPTURE_BYTES; i++) capture128[i] = XUartPs_RecvByte(UART_BASE);
+    XTime_GetTime(&t0);
+    cnn_downsample(capture128, rgb32);
+    cnn_predict(rgb32, &work, logits);
+    us = us_since(t0);
+    put_s("LOGITS");
+    for (k = 0; k < CNN_CLASSES; k++) { put_c(' '); put_hex(float_bits(logits[k]), 8); }
+    put_s(" ARGMAX "); put_dec((u32)argmax());
+    put_s(" US "); put_dec(us);
+    put_s("\r\n");
 }
 
-static void od_set(u32 reg, u32 v) { Xil_Out32(reg, v); }
+static void print_status(int autorun)
+{
+    int k;
+    put_s("capture ID="); put_hex(Xil_In32(CAP_ID), 8);
+    put_s(" objdet ID="); put_hex(Xil_In32(OD_ID), 8);
+    put_s(" auto=");      put_c(autorun ? '1' : '0');
+    put_s("  classes=");
+    for (k = 0; k < CNN_CLASSES; k++) { put_s(cnn_class_names[k]); if (k + 1 < CNN_CLASSES) put_c(','); }
+    put_s("\r\n");
+}
 
-/*------------------------------------------------------------------ main */
 int main(void)
 {
-    u32 last_present = 0, last_frames = 0, tick = 0;
+    int autorun = 1;
 
     uart_init_fast();
-    put_s("\r\n=== STAGE5 SCANNER (A: object box)  UART 460800 ===\r\n");
-    put_s("capture ID="); put_hex(Xil_In32(CAP_ID), 8);
-    put_s("  objdet ID="); put_hex(Xil_In32(OD_ID), 8); put_s("\r\n");
-    put_s("keys: b=learn bg  s=status  +/- thresh  ]/[ minblk  g/r/y color  o=auto/always  c=capture\r\n");
-
-    od_set(OD_COLOR, TFT_GREEN);
-    Xil_Out32(OD_CTRL, od_ctrl);
-    delay_ms(500);                       /* camera settles */
-    od_learn();
-    od_print_status();
+    Xil_Out32(OD_CTRL, 0u);                 /* TFT box overlay off (5-A not finished) */
+    lcd_line(0, "AI SCANNER");
+    lcd_line(1, "STARTING...");
+    put_s("\r\n=== STAGE5 SCANNER (B: CNN -> TEXT LCD)  UART 460800 ===\r\n");
+    print_status(autorun);
+    put_s("keys: a=auto on/off  l=auto on  p=predict once  c=capture  t=test vector  i=status\r\n");
 
     while (1) {
-        /*-------------------------------- commands */
-        if (uart_has_data()) {
+        if (XUartPs_IsReceiveData(UART_BASE)) {
             char c = (char)XUartPs_RecvByte(UART_BASE);
-            u32 v;
             switch (c) {
-            case 'b': case 'B': od_learn(); od_print_status(); break;
-            case 's': case 'S': od_print_status(); break;
-            case '+': v = Xil_In32(OD_THRESH) + 10; od_set(OD_THRESH, v); od_print_status(); break;
-            case '-': v = Xil_In32(OD_THRESH); v = (v > 10) ? v - 10 : 1; od_set(OD_THRESH, v); od_print_status(); break;
-            case ']': v = Xil_In32(OD_MINBLK) + 1; od_set(OD_MINBLK, v); od_print_status(); break;
-            case '[': v = Xil_In32(OD_MINBLK); v = (v > 1) ? v - 1 : 1; od_set(OD_MINBLK, v); od_print_status(); break;
-            case 'g': od_set(OD_COLOR, TFT_GREEN);  put_s("[objdet] color green\r\n");  break;
-            case 'r': od_set(OD_COLOR, TFT_RED);    put_s("[objdet] color red\r\n");    break;
-            case 'y': od_set(OD_COLOR, TFT_YELLOW); put_s("[objdet] color yellow\r\n"); break;
-            case 'o': od_ctrl ^= OD_CTRL_AUTO; Xil_Out32(OD_CTRL, od_ctrl); od_print_status(); break;
+            case 'a': case 'A':
+                autorun = !autorun;
+                put_s(autorun ? "AUTO on\r\n" : "AUTO off\r\n");
+                if (!autorun) { lcd_line(0, "AI SCANNER"); lcd_line(1, "PAUSED"); }
+                break;
+            case 'l': case 'L': autorun = 1; put_s("AUTO on\r\n"); break;
+            case 'p': case 'P': predict_live(); break;
             case 'c': case 'C':
-                if (capture_frame() == 0) send_frame(); else put_s("ERR timeout (camera not streaming?)\r\n");
+                if (capture_frame() == 0) { read_frame(); send_frame(); }
+                else put_s("ERR timeout (camera not streaming?)\r\n");
                 break;
-            case 'i': case 'I':
-                put_s("capture CTRL="); put_hex(Xil_In32(CAP_CTRL), 8); put_s("\r\n");
-                break;
+            case 't': case 'T': test_vector(); break;
+            case 'i': case 'I': print_status(autorun); break;
             default: break;
             }
         }
-
-        /*-------------------------------- report detection changes */
-        {
-            u32 st = Xil_In32(OD_STATUS);
-            u32 present = st & 1u, frames = st >> 16;
-            if (frames != last_frames) {
-                last_frames = frames;
-                if (present != last_present) {
-                    last_present = present;
-                    if (present) { put_s("OBJECT  "); od_print_status(); }
-                    else         { put_s("EMPTY\r\n"); }
-                }
-            }
-        }
-        if (++tick == 0) { /* keep loop alive */ }
+        if (autorun) predict_live();
     }
     return 0;
 }
