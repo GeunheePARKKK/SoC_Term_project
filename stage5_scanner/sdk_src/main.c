@@ -11,6 +11,7 @@
  *  Runs by itself after start-up: capture -> 32x32 -> CNN -> Text LCD, repeated.
  *    LCD line 1 : "<CLASS>    <LEVEL>"   e.g. "SCISSORS  DANGER"
  *    LCD line 2 : "score 4.93  16ms"
+ *    class "empty" (nothing on the tray) : "AI SCANNER" / "READY - NO ITEM"
  *  UART1 460800 bps prints the same result line as stage 4 (tools/cnn_board.py still works):
  *    PRED <name> <k>  logits ...  cap_us .. ds_us .. cnn_us ..
  *  Keys: a = auto on/off, l = auto on, p = one prediction, c = capture frame, t = test vector, i = status
@@ -124,6 +125,13 @@ static void lcd_show_result(int best, u32 cnn_us)
     u32 v;
     for (i = 0; i < 16; i++) { l1[i] = ' '; l2[i] = ' '; }
     l1[16] = l2[16] = 0;
+
+    /* "empty" class (nothing on the tray): show a ready screen instead of a class + level */
+    if (s_eq(name, "empty")) {
+        lcd_line(0, "AI SCANNER");
+        lcd_line(1, "READY - NO ITEM");
+        return;
+    }
 
     /* line 1: class name left, level right */
     at = 0;
