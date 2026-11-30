@@ -1,0 +1,2294 @@
+[
+  {
+    "name": "captures/phone/phone_0000.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0001.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0002.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0003.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0004.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0005.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0006.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0007.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0008.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0009.png",
+    "label": 0,
+    "group": "phone/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0010.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0011.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0012.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0013.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0014.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0015.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0016.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0017.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0018.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0019.png",
+    "label": 0,
+    "group": "phone/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0020.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0021.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0022.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0023.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0024.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0025.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0026.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0027.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0028.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0029.png",
+    "label": 0,
+    "group": "phone/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0030.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0031.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0032.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0033.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0034.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0035.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0036.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0037.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0038.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0039.png",
+    "label": 0,
+    "group": "phone/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0040.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0041.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0042.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0043.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0044.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0045.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0046.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0047.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0048.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0049.png",
+    "label": 0,
+    "group": "phone/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0050.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0051.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0052.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0053.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0054.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0055.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0056.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0057.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0058.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0059.png",
+    "label": 0,
+    "group": "phone/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/phone/phone_0060.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0061.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0062.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0063.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0064.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0065.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0066.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0067.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0068.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0069.png",
+    "label": 0,
+    "group": "phone/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0070.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0071.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0072.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0073.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0074.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0075.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0076.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0077.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0078.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0079.png",
+    "label": 0,
+    "group": "phone/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/phone/phone_0080.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0081.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0082.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0083.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0084.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0085.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0086.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0087.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0088.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0089.png",
+    "label": 0,
+    "group": "phone/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0090.png",
+    "label": 0,
+    "group": "phone/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0091.png",
+    "label": 0,
+    "group": "phone/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0092.png",
+    "label": 0,
+    "group": "phone/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0093.png",
+    "label": 0,
+    "group": "phone/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0094.png",
+    "label": 0,
+    "group": "phone/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/phone/phone_0095.png",
+    "label": 0,
+    "group": "phone/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0000.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0001.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0002.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0003.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0004.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0005.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0006.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0007.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0009.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0010.png",
+    "label": 1,
+    "group": "powerbank/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0011.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0012.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0013.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0014.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0015.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0016.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0017.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0018.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0019.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0020.png",
+    "label": 1,
+    "group": "powerbank/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0021.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0022.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0023.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0024.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0025.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0026.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0027.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0028.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0029.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0031.png",
+    "label": 1,
+    "group": "powerbank/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0032.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0033.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0040.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0041.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0042.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0043.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0044.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0045.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0046.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0047.png",
+    "label": 1,
+    "group": "powerbank/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0048.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0049.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0050.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0051.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0052.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0053.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0054.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0055.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0056.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0057.png",
+    "label": 1,
+    "group": "powerbank/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0058.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0059.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0060.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0061.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0062.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0063.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0064.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0065.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0066.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0067.png",
+    "label": 1,
+    "group": "powerbank/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0068.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0069.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0070.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0071.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0072.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0073.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0074.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0075.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0076.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0077.png",
+    "label": 1,
+    "group": "powerbank/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0078.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0079.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0080.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0081.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0082.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0083.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0084.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0085.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0086.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0087.png",
+    "label": 1,
+    "group": "powerbank/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0088.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0089.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0090.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0091.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0092.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0093.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0094.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0095.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0096.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0097.png",
+    "label": 1,
+    "group": "powerbank/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0100.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0101.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0102.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0103.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0104.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0105.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/powerbank/powerbank_0106.png",
+    "label": 1,
+    "group": "powerbank/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0000.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0001.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0002.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0003.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0004.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0005.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0006.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0007.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0008.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0009.png",
+    "label": 2,
+    "group": "scissors/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0010.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0011.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0012.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0013.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0014.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0015.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0016.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0017.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0018.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0034.png",
+    "label": 2,
+    "group": "scissors/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0035.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0036.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0037.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0041.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0042.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0043.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0044.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0045.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0046.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0047.png",
+    "label": 2,
+    "group": "scissors/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0048.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0049.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0050.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0051.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0052.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0053.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0054.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0055.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0056.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0057.png",
+    "label": 2,
+    "group": "scissors/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0058.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0059.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0060.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0061.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0062.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0063.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0068.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0069.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0070.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0071.png",
+    "label": 2,
+    "group": "scissors/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0072.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0073.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0074.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0075.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0076.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0077.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0078.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0079.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0080.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0081.png",
+    "label": 2,
+    "group": "scissors/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/scissors/scissors_0082.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0083.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0084.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0085.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0086.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0087.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0088.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0089.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0090.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0091.png",
+    "label": 2,
+    "group": "scissors/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0092.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0093.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0094.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0095.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0096.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0097.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0098.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0099.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0100.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0101.png",
+    "label": 2,
+    "group": "scissors/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/scissors/scissors_0102.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0103.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0104.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0105.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0106.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0107.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0108.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/scissors/scissors_0109.png",
+    "label": 2,
+    "group": "scissors/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0000.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0001.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0002.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0003.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0004.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0005.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0006.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0008.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0009.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0010.png",
+    "label": 3,
+    "group": "wallet/0",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0011.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0012.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0024.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0025.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0026.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0027.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0028.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0029.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0030.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0031.png",
+    "label": 3,
+    "group": "wallet/1",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0032.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0033.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0034.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0035.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0036.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0037.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0038.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0039.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0040.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0041.png",
+    "label": 3,
+    "group": "wallet/2",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0071.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0072.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0073.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0074.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0075.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0076.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0077.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0078.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0079.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0080.png",
+    "label": 3,
+    "group": "wallet/3",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0081.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0082.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0083.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0084.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0085.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0086.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0087.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0088.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0089.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0090.png",
+    "label": 3,
+    "group": "wallet/4",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0091.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0092.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0093.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0094.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0095.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0096.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0097.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0098.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0099.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0100.png",
+    "label": 3,
+    "group": "wallet/5",
+    "split": "val"
+  },
+  {
+    "name": "captures/wallet/wallet_0101.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0102.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0103.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0104.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0105.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0106.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0107.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0108.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0109.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0110.png",
+    "label": 3,
+    "group": "wallet/6",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0111.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0112.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0115.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0116.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0117.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0119.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0121.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0122.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0123.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0124.png",
+    "label": 3,
+    "group": "wallet/7",
+    "split": "test"
+  },
+  {
+    "name": "captures/wallet/wallet_0125.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0126.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0127.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0128.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0129.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0130.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0131.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0132.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0134.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0135.png",
+    "label": 3,
+    "group": "wallet/8",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0136.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0137.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0138.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0139.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0140.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0141.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0142.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0145.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0146.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0147.png",
+    "label": 3,
+    "group": "wallet/9",
+    "split": "train"
+  },
+  {
+    "name": "captures/wallet/wallet_0151.png",
+    "label": 3,
+    "group": "wallet/10",
+    "split": "train"
+  }
+]

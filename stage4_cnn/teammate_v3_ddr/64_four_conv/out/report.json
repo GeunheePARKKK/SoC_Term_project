@@ -1,0 +1,180 @@
+{
+  "classes": [
+    "phone",
+    "power_bank",
+    "scissors",
+    "wallet"
+  ],
+  "input_size": 64,
+  "channels": [
+    12,
+    20,
+    28,
+    32
+  ],
+  "gap": false,
+  "macs": 5347328,
+  "parameters": 17732,
+  "method": "contiguous 10-frame blocks per class; val blocks 1 and 5, test blocks 2 and 7 (zero based); selection uses validation macro recall then loss",
+  "counts": {
+    "train": [
+      56,
+      57,
+      48,
+      61
+    ],
+    "val": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "test": [
+      20,
+      20,
+      20,
+      20
+    ]
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "epoch": 24,
+      "validation": {
+        "correct": 62,
+        "n": 80,
+        "macro_recall": 0.7749999761581421,
+        "confusion": [
+          [
+            18,
+            0,
+            2,
+            0
+          ],
+          [
+            7,
+            13,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            16,
+            0
+          ],
+          [
+            4,
+            1,
+            0,
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "seed": 123,
+      "epoch": 28,
+      "validation": {
+        "correct": 66,
+        "n": 80,
+        "macro_recall": 0.824999988079071,
+        "confusion": [
+          [
+            19,
+            0,
+            1,
+            0
+          ],
+          [
+            6,
+            13,
+            1,
+            0
+          ],
+          [
+            2,
+            0,
+            18,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            16
+          ]
+        ]
+      }
+    }
+  ],
+  "selected_seed": 123,
+  "selected_epoch": 28,
+  "validation": {
+    "correct": 66,
+    "n": 80,
+    "macro_recall": 0.824999988079071,
+    "confusion": [
+      [
+        19,
+        0,
+        1,
+        0
+      ],
+      [
+        6,
+        13,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        18,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        16
+      ]
+    ]
+  },
+  "test": {
+    "correct": 54,
+    "n": 80,
+    "macro_recall": 0.675000011920929,
+    "confusion": [
+      [
+        18,
+        1,
+        0,
+        1
+      ],
+      [
+        4,
+        11,
+        0,
+        5
+      ],
+      [
+        1,
+        3,
+        15,
+        1
+      ],
+      [
+        9,
+        1,
+        0,
+        10
+      ]
+    ]
+  },
+  "workspace_bytes": 128000,
+  "pc_c_parity": {
+    "argmax_matches": 80,
+    "max_abs_logit_error": 8.583105469028851e-06
+  }
+}

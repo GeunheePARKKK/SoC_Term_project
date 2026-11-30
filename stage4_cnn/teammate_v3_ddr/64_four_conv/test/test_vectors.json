@@ -1,0 +1,970 @@
+{
+  "classes": [
+    "phone",
+    "power_bank",
+    "scissors",
+    "wallet"
+  ],
+  "examples": [
+    {
+      "name": "captures/phone/phone_0020.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        0.3707942068576813,
+        -2.6565232276916504,
+        -0.32143521308898926,
+        -5.615808010101318
+      ],
+      "rgb": "test/rgb/phone_0020.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0021.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        0.897522509098053,
+        -2.600703477859497,
+        -0.3645756244659424,
+        -5.898850440979004
+      ],
+      "rgb": "test/rgb/phone_0021.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0022.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        1.031211495399475,
+        -2.5473530292510986,
+        -0.5824775695800781,
+        -5.918763160705566
+      ],
+      "rgb": "test/rgb/phone_0022.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0023.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        0.9534333944320679,
+        -2.432445764541626,
+        -0.6901607513427734,
+        -5.853537082672119
+      ],
+      "rgb": "test/rgb/phone_0023.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0024.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        1.6513335704803467,
+        -2.473278522491455,
+        -0.7502074241638184,
+        -6.181351661682129
+      ],
+      "rgb": "test/rgb/phone_0024.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0025.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        0.8645758628845215,
+        -2.3812432289123535,
+        -0.7130069732666016,
+        -5.706277370452881
+      ],
+      "rgb": "test/rgb/phone_0025.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0026.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        4.880363464355469,
+        -3.0984978675842285,
+        -9.438082695007324,
+        -5.716706275939941
+      ],
+      "rgb": "test/rgb/phone_0026.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0027.png",
+      "label": 0,
+      "predicted": 3,
+      "logits": [
+        -7.252151966094971,
+        -1.2276833057403564,
+        -5.524092674255371,
+        1.2067756652832031
+      ],
+      "rgb": "test/rgb/phone_0027.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0028.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        -1.3778387308120728,
+        -1.3911787271499634,
+        -7.761109352111816,
+        -2.3111047744750977
+      ],
+      "rgb": "test/rgb/phone_0028.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0029.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        4.685012340545654,
+        -3.2846038341522217,
+        -9.393793106079102,
+        -5.378761291503906
+      ],
+      "rgb": "test/rgb/phone_0029.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0070.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        5.378996849060059,
+        1.1624575853347778,
+        -11.907733917236328,
+        -6.6348772048950195
+      ],
+      "rgb": "test/rgb/phone_0070.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0071.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        5.473606586456299,
+        1.0778623819351196,
+        -11.903312683105469,
+        -6.750448226928711
+      ],
+      "rgb": "test/rgb/phone_0071.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0072.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        6.829339981079102,
+        1.0145565271377563,
+        -12.300642013549805,
+        -7.769079685211182
+      ],
+      "rgb": "test/rgb/phone_0072.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0073.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        7.579548358917236,
+        0.8072667121887207,
+        -12.156784057617188,
+        -8.220315933227539
+      ],
+      "rgb": "test/rgb/phone_0073.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0074.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        7.794980049133301,
+        -1.9122118949890137,
+        -8.828771591186523,
+        -8.703767776489258
+      ],
+      "rgb": "test/rgb/phone_0074.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0075.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        8.168755531311035,
+        -1.4631388187408447,
+        -11.0010347366333,
+        -9.222513198852539
+      ],
+      "rgb": "test/rgb/phone_0075.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0076.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        8.706413269042969,
+        -1.6304899454116821,
+        -10.72861099243164,
+        -9.599165916442871
+      ],
+      "rgb": "test/rgb/phone_0076.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0077.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        10.09958267211914,
+        -1.2942004203796387,
+        -9.488243103027344,
+        -11.201544761657715
+      ],
+      "rgb": "test/rgb/phone_0077.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0078.png",
+      "label": 0,
+      "predicted": 0,
+      "logits": [
+        10.81630802154541,
+        -1.247778058052063,
+        -8.363933563232422,
+        -12.011442184448242
+      ],
+      "rgb": "test/rgb/phone_0078.rgb"
+    },
+    {
+      "name": "captures/phone/phone_0079.png",
+      "label": 0,
+      "predicted": 1,
+      "logits": [
+        1.5559568405151367,
+        2.5637052059173584,
+        -9.734268188476562,
+        -4.469573020935059
+      ],
+      "rgb": "test/rgb/phone_0079.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0021.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -4.684988975524902,
+        -1.61707603931427,
+        -2.7176780700683594,
+        -3.100165843963623
+      ],
+      "rgb": "test/rgb/powerbank_0021.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0022.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -1.8604629039764404,
+        -1.2858904600143433,
+        -2.671041965484619,
+        -4.702187538146973
+      ],
+      "rgb": "test/rgb/powerbank_0022.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0023.png",
+      "label": 1,
+      "predicted": 0,
+      "logits": [
+        0.793257474899292,
+        -3.0018787384033203,
+        -2.176699638366699,
+        -5.886214733123779
+      ],
+      "rgb": "test/rgb/powerbank_0023.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0024.png",
+      "label": 1,
+      "predicted": 0,
+      "logits": [
+        0.052359044551849365,
+        -2.9763619899749756,
+        -2.0769872665405273,
+        -5.4479498863220215
+      ],
+      "rgb": "test/rgb/powerbank_0024.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0025.png",
+      "label": 1,
+      "predicted": 0,
+      "logits": [
+        -0.3821820616722107,
+        -2.808899402618408,
+        -2.105224132537842,
+        -5.256496429443359
+      ],
+      "rgb": "test/rgb/powerbank_0025.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0026.png",
+      "label": 1,
+      "predicted": 0,
+      "logits": [
+        1.2532758712768555,
+        -1.3438570499420166,
+        -5.518030643463135,
+        -5.9520111083984375
+      ],
+      "rgb": "test/rgb/powerbank_0026.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0027.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -2.3542978763580322,
+        -1.5582128763198853,
+        -2.030768394470215,
+        -4.6440534591674805
+      ],
+      "rgb": "test/rgb/powerbank_0027.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0028.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -2.9984545707702637,
+        -1.7347439527511597,
+        -2.249556064605713,
+        -4.102468013763428
+      ],
+      "rgb": "test/rgb/powerbank_0028.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0029.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -3.061035633087158,
+        -1.8226293325424194,
+        -2.3564205169677734,
+        -3.994320869445801
+      ],
+      "rgb": "test/rgb/powerbank_0029.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0031.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -2.399019479751587,
+        0.045505911111831665,
+        -2.5198285579681396,
+        -4.50817346572876
+      ],
+      "rgb": "test/rgb/powerbank_0031.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0078.png",
+      "label": 1,
+      "predicted": 3,
+      "logits": [
+        -11.147331237792969,
+        0.2591524124145508,
+        -5.231215476989746,
+        3.706299066543579
+      ],
+      "rgb": "test/rgb/powerbank_0078.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0079.png",
+      "label": 1,
+      "predicted": 3,
+      "logits": [
+        -12.595488548278809,
+        -1.318098545074463,
+        -0.3388528823852539,
+        2.210742712020874
+      ],
+      "rgb": "test/rgb/powerbank_0079.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0080.png",
+      "label": 1,
+      "predicted": 3,
+      "logits": [
+        -13.274106979370117,
+        -1.0412523746490479,
+        -0.4886629581451416,
+        3.2228851318359375
+      ],
+      "rgb": "test/rgb/powerbank_0080.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0081.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -8.337292671203613,
+        2.2609024047851562,
+        -7.336408615112305,
+        1.513761281967163
+      ],
+      "rgb": "test/rgb/powerbank_0081.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0082.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -7.927680969238281,
+        2.5628106594085693,
+        -7.518199443817139,
+        0.7823561429977417
+      ],
+      "rgb": "test/rgb/powerbank_0082.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0083.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -7.244934558868408,
+        2.9691996574401855,
+        -7.958083152770996,
+        0.30507993698120117
+      ],
+      "rgb": "test/rgb/powerbank_0083.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0084.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -7.363333225250244,
+        2.7848925590515137,
+        -7.879133224487305,
+        0.592825710773468
+      ],
+      "rgb": "test/rgb/powerbank_0084.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0085.png",
+      "label": 1,
+      "predicted": 1,
+      "logits": [
+        -8.077274322509766,
+        3.71761417388916,
+        -8.000709533691406,
+        0.6416869163513184
+      ],
+      "rgb": "test/rgb/powerbank_0085.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0086.png",
+      "label": 1,
+      "predicted": 3,
+      "logits": [
+        -4.616182327270508,
+        0.5215528607368469,
+        -5.1689653396606445,
+        0.5464699268341064
+      ],
+      "rgb": "test/rgb/powerbank_0086.rgb"
+    },
+    {
+      "name": "captures/powerbank/powerbank_0087.png",
+      "label": 1,
+      "predicted": 3,
+      "logits": [
+        -9.484498977661133,
+        0.7871817946434021,
+        -3.750563383102417,
+        2.322957754135132
+      ],
+      "rgb": "test/rgb/powerbank_0087.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0035.png",
+      "label": 2,
+      "predicted": 0,
+      "logits": [
+        0.6777637004852295,
+        -1.6615686416625977,
+        0.08563399314880371,
+        -4.987926959991455
+      ],
+      "rgb": "test/rgb/scissors_0035.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0036.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -1.3597520589828491,
+        -1.2357362508773804,
+        0.22893953323364258,
+        -3.3837146759033203
+      ],
+      "rgb": "test/rgb/scissors_0036.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0037.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -7.807451248168945,
+        -1.5217111110687256,
+        0.40961241722106934,
+        -2.1367621421813965
+      ],
+      "rgb": "test/rgb/scissors_0037.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0041.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -6.98805570602417,
+        -1.736893653869629,
+        1.2228845357894897,
+        -2.2548489570617676
+      ],
+      "rgb": "test/rgb/scissors_0041.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0042.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -7.056182861328125,
+        -1.8597131967544556,
+        1.2214505672454834,
+        -2.447084426879883
+      ],
+      "rgb": "test/rgb/scissors_0042.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0043.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -5.543840408325195,
+        -2.1942243576049805,
+        1.1232621669769287,
+        -3.187527656555176
+      ],
+      "rgb": "test/rgb/scissors_0043.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0044.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -6.700614929199219,
+        -2.5015745162963867,
+        1.5112805366516113,
+        -2.659950017929077
+      ],
+      "rgb": "test/rgb/scissors_0044.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0045.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -6.871033668518066,
+        -2.5604796409606934,
+        1.2946832180023193,
+        -2.6541860103607178
+      ],
+      "rgb": "test/rgb/scissors_0045.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0046.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -9.498363494873047,
+        -2.4718916416168213,
+        2.582597017288208,
+        -1.5308902263641357
+      ],
+      "rgb": "test/rgb/scissors_0046.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0047.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -10.707738876342773,
+        -2.5509235858917236,
+        3.040107250213623,
+        -0.4427959620952606
+      ],
+      "rgb": "test/rgb/scissors_0047.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0092.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -6.270380973815918,
+        -0.6708293557167053,
+        -0.12238907814025879,
+        -2.7088351249694824
+      ],
+      "rgb": "test/rgb/scissors_0092.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0093.png",
+      "label": 2,
+      "predicted": 1,
+      "logits": [
+        -5.858430862426758,
+        -0.20851027965545654,
+        -0.29455995559692383,
+        -2.7930493354797363
+      ],
+      "rgb": "test/rgb/scissors_0093.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0094.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -3.2775278091430664,
+        -0.09197951853275299,
+        0.3121906518936157,
+        -4.503679275512695
+      ],
+      "rgb": "test/rgb/scissors_0094.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0095.png",
+      "label": 2,
+      "predicted": 1,
+      "logits": [
+        -4.6887102127075195,
+        0.1484260857105255,
+        0.04150962829589844,
+        -3.7191123962402344
+      ],
+      "rgb": "test/rgb/scissors_0095.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0096.png",
+      "label": 2,
+      "predicted": 1,
+      "logits": [
+        -5.164214134216309,
+        -0.06487852334976196,
+        -0.23979413509368896,
+        -3.308945894241333
+      ],
+      "rgb": "test/rgb/scissors_0096.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0097.png",
+      "label": 2,
+      "predicted": 3,
+      "logits": [
+        -11.909330368041992,
+        -1.5462098121643066,
+        1.5346566438674927,
+        1.6903325319290161
+      ],
+      "rgb": "test/rgb/scissors_0097.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0098.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -7.615766525268555,
+        -1.8302397727966309,
+        0.9267817735671997,
+        -0.4666963815689087
+      ],
+      "rgb": "test/rgb/scissors_0098.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0099.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -5.950559616088867,
+        -1.4579941034317017,
+        0.47788453102111816,
+        -1.6402713060379028
+      ],
+      "rgb": "test/rgb/scissors_0099.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0100.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -4.542483329772949,
+        -1.3836328983306885,
+        -0.39433276653289795,
+        -2.4001944065093994
+      ],
+      "rgb": "test/rgb/scissors_0100.rgb"
+    },
+    {
+      "name": "captures/scissors/scissors_0101.png",
+      "label": 2,
+      "predicted": 2,
+      "logits": [
+        -4.574253082275391,
+        -1.1504807472229004,
+        0.18154144287109375,
+        -3.033271074295044
+      ],
+      "rgb": "test/rgb/scissors_0101.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0032.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        -0.4075370728969574,
+        -1.688008427619934,
+        -3.923018455505371,
+        -4.10809326171875
+      ],
+      "rgb": "test/rgb/wallet_0032.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0033.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        0.49875882267951965,
+        -0.7155343294143677,
+        -2.6053669452667236,
+        -5.472934722900391
+      ],
+      "rgb": "test/rgb/wallet_0033.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0034.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        1.0476142168045044,
+        -0.06125836819410324,
+        -1.9070734977722168,
+        -6.279858589172363
+      ],
+      "rgb": "test/rgb/wallet_0034.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0035.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        0.25062477588653564,
+        -0.2812563180923462,
+        -1.245255947113037,
+        -5.8195953369140625
+      ],
+      "rgb": "test/rgb/wallet_0035.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0036.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        1.173951268196106,
+        -1.7160522937774658,
+        -2.8321964740753174,
+        -5.161279678344727
+      ],
+      "rgb": "test/rgb/wallet_0036.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0037.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -2.891218900680542,
+        -3.578856945037842,
+        -5.304322719573975,
+        -1.171837568283081
+      ],
+      "rgb": "test/rgb/wallet_0037.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0038.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        -2.4537477493286133,
+        -2.931173324584961,
+        -5.103057861328125,
+        -3.3391611576080322
+      ],
+      "rgb": "test/rgb/wallet_0038.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0039.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        -1.7974324226379395,
+        -2.2625656127929688,
+        -4.1644978523254395,
+        -4.867638111114502
+      ],
+      "rgb": "test/rgb/wallet_0039.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0040.png",
+      "label": 3,
+      "predicted": 1,
+      "logits": [
+        -1.3997386693954468,
+        -1.3033862113952637,
+        -3.138245105743408,
+        -6.5021443367004395
+      ],
+      "rgb": "test/rgb/wallet_0040.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0041.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        -1.2864643335342407,
+        -1.5372285842895508,
+        -4.083520889282227,
+        -5.717942714691162
+      ],
+      "rgb": "test/rgb/wallet_0041.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0111.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -17.157684326171875,
+        -1.0095566511154175,
+        -3.3002147674560547,
+        6.25648832321167
+      ],
+      "rgb": "test/rgb/wallet_0111.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0112.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -15.892311096191406,
+        -1.7851078510284424,
+        -5.51759672164917,
+        6.3469390869140625
+      ],
+      "rgb": "test/rgb/wallet_0112.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0115.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -11.94207763671875,
+        -1.4898548126220703,
+        -4.66627311706543,
+        3.399780750274658
+      ],
+      "rgb": "test/rgb/wallet_0115.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0116.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -13.482898712158203,
+        -2.5633437633514404,
+        -6.711149215698242,
+        4.910935878753662
+      ],
+      "rgb": "test/rgb/wallet_0116.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0117.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -16.933975219726562,
+        -1.2574286460876465,
+        -3.787907361984253,
+        6.393246650695801
+      ],
+      "rgb": "test/rgb/wallet_0117.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0119.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -12.669454574584961,
+        -2.7187438011169434,
+        -6.602128028869629,
+        4.588419437408447
+      ],
+      "rgb": "test/rgb/wallet_0119.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0121.png",
+      "label": 3,
+      "predicted": 0,
+      "logits": [
+        4.284080505371094,
+        -1.554940938949585,
+        -1.500109076499939,
+        -8.373613357543945
+      ],
+      "rgb": "test/rgb/wallet_0121.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0122.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -16.33860969543457,
+        -1.9631034135818481,
+        -4.92521333694458,
+        6.3372907638549805
+      ],
+      "rgb": "test/rgb/wallet_0122.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0123.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -12.28044319152832,
+        -1.7849268913269043,
+        -6.852176189422607,
+        2.769434690475464
+      ],
+      "rgb": "test/rgb/wallet_0123.rgb"
+    },
+    {
+      "name": "captures/wallet/wallet_0124.png",
+      "label": 3,
+      "predicted": 3,
+      "logits": [
+        -12.432252883911133,
+        -1.4990577697753906,
+        -6.666711807250977,
+        2.7725772857666016
+      ],
+      "rgb": "test/rgb/wallet_0124.rgb"
+    }
+  ]
+}

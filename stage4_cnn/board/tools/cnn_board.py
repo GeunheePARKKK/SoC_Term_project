@@ -53,8 +53,13 @@ def run_test(ser, vectors, data_dir, tol):
     d = json.load(open(vectors))
     classes, ex = d["classes"], d["examples"]
     agree, max_err, times, wrong = 0, 0.0, [], []
+    vec_root = os.path.dirname(os.path.dirname(os.path.abspath(vectors)))   # <model>/test/test_vectors.json -> <model>
     for i, e in enumerate(ex):
-        img = np.array(Image.open(os.path.join(data_dir, e["name"])).convert("RGB"), dtype=np.uint8)
+        rgb_file = os.path.join(vec_root, e["rgb"]) if "rgb" in e else None
+        if rgb_file and os.path.isfile(rgb_file):     # the package's own raw 128x128 RGB input
+            img = np.frombuffer(open(rgb_file, "rb").read(), dtype=np.uint8).reshape(128, 128, 3)
+        else:
+            img = np.array(Image.open(os.path.join(data_dir, e["name"])).convert("RGB"), dtype=np.uint8)
         assert img.shape == (128, 128, 3)
         ser.reset_input_buffer()
         ser.write(b"t")
