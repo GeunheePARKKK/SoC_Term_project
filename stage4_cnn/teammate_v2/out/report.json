@@ -1,0 +1,929 @@
+{
+  "classes": [
+    "phone",
+    "power_bank",
+    "scissors",
+    "wallet"
+  ],
+  "captures_per_class_after_dedup": [
+    96,
+    97,
+    88,
+    101
+  ],
+  "duplicate_model_inputs_removed": [],
+  "development_count": 313,
+  "test_gap_count": 12,
+  "fold_sizes": [
+    [
+      238,
+      51
+    ],
+    [
+      238,
+      51
+    ]
+  ],
+  "ranking": [
+    {
+      "recipe": {
+        "name": "width_12_20_28",
+        "channels": [
+          12,
+          20,
+          28
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.8653846234083176,
+          "loss": 0.5973671078681946,
+          "epoch": 34
+        },
+        {
+          "macro_recall": 0.9230769276618958,
+          "loss": 0.3706832528114319,
+          "epoch": 35
+        }
+      ],
+      "mean": 0.8942307755351067,
+      "worst": 0.8653846234083176
+    },
+    {
+      "recipe": {
+        "name": "width_12_24_32",
+        "channels": [
+          12,
+          24,
+          32
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.7884615510702133,
+          "loss": 0.7314069271087646,
+          "epoch": 50
+        },
+        {
+          "macro_recall": 0.8653846234083176,
+          "loss": 0.3604368567466736,
+          "epoch": 38
+        }
+      ],
+      "mean": 0.8269230872392654,
+      "worst": 0.7884615510702133
+    },
+    {
+      "recipe": {
+        "name": "width_16_24_32",
+        "channels": [
+          16,
+          24,
+          32
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.8653846234083176,
+          "loss": 0.5448567867279053,
+          "epoch": 45
+        },
+        {
+          "macro_recall": 0.785256415605545,
+          "loss": 0.6360949873924255,
+          "epoch": 14
+        }
+      ],
+      "mean": 0.8253205195069313,
+      "worst": 0.785256415605545
+    },
+    {
+      "recipe": {
+        "name": "translate",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 2,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.785256415605545,
+          "loss": 0.7975572347640991,
+          "epoch": 26
+        },
+        {
+          "macro_recall": 0.8397435992956161,
+          "loss": 0.507605254650116,
+          "epoch": 38
+        }
+      ],
+      "mean": 0.8125000074505806,
+      "worst": 0.785256415605545
+    },
+    {
+      "recipe": {
+        "name": "label_smoothing",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.08,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.766025647521019,
+          "loss": 0.8193643093109131,
+          "epoch": 26
+        },
+        {
+          "macro_recall": 0.8205128312110901,
+          "loss": 0.5446239709854126,
+          "epoch": 48
+        }
+      ],
+      "mean": 0.7932692393660545,
+      "worst": 0.766025647521019
+    },
+    {
+      "recipe": {
+        "name": "weight_decay",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.02,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.7467948794364929,
+          "loss": 0.8431255221366882,
+          "epoch": 26
+        },
+        {
+          "macro_recall": 0.8028846234083176,
+          "loss": 0.5609086155891418,
+          "epoch": 36
+        }
+      ],
+      "mean": 0.7748397514224052,
+      "worst": 0.7467948794364929
+    },
+    {
+      "recipe": {
+        "name": "baseline",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.7500000074505806,
+          "loss": 0.7760277390480042,
+          "epoch": 38
+        },
+        {
+          "macro_recall": 0.7804487198591232,
+          "loss": 0.6853277683258057,
+          "epoch": 17
+        }
+      ],
+      "mean": 0.7652243636548519,
+      "worst": 0.7500000074505806
+    },
+    {
+      "recipe": {
+        "name": "rotate_translate",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 2,
+        "degrees": 15
+      },
+      "folds": [
+        {
+          "macro_recall": 0.7275641113519669,
+          "loss": 0.7842521667480469,
+          "epoch": 26
+        },
+        {
+          "macro_recall": 0.801282063126564,
+          "loss": 0.5861597061157227,
+          "epoch": 25
+        }
+      ],
+      "mean": 0.7644230872392654,
+      "worst": 0.7275641113519669
+    },
+    {
+      "recipe": {
+        "name": "class_weights",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": true,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.7083333432674408,
+          "loss": 0.8735088109970093,
+          "epoch": 26
+        },
+        {
+          "macro_recall": 0.7836538478732109,
+          "loss": 0.7159318327903748,
+          "epoch": 17
+        }
+      ],
+      "mean": 0.7459935955703259,
+      "worst": 0.7083333432674408
+    },
+    {
+      "recipe": {
+        "name": "lower_lr",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.0005,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "folds": [
+        {
+          "macro_recall": 0.6346153914928436,
+          "loss": 1.2010868787765503,
+          "epoch": 11
+        },
+        {
+          "macro_recall": 0.7804487198591232,
+          "loss": 0.6835377216339111,
+          "epoch": 30
+        }
+      ],
+      "mean": 0.7075320556759834,
+      "worst": 0.6346153914928436
+    }
+  ],
+  "selected": "width_12_20_28",
+  "finals": {
+    "baseline": {
+      "correct": 45,
+      "n": 57,
+      "macro_recall": 0.7826007455587387,
+      "confusion": [
+        [
+          8,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          9,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          13
+        ]
+      ],
+      "recipe": {
+        "name": "baseline",
+        "channels": [
+          8,
+          16,
+          24
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "epoch": 28,
+      "parameters": 6412
+    },
+    "selected": {
+      "correct": 50,
+      "n": 57,
+      "macro_recall": 0.8695054948329926,
+      "confusion": [
+        [
+          11,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          15
+        ]
+      ],
+      "recipe": {
+        "name": "width_12_20_28",
+        "channels": [
+          12,
+          20,
+          28
+        ],
+        "lr": 0.001,
+        "decay": 0.0,
+        "smoothing": 0.0,
+        "balanced": false,
+        "shift": 0,
+        "degrees": 0
+      },
+      "epoch": 34,
+      "parameters": 9380
+    }
+  },
+  "split": {
+    "development": [
+      "captures/phone/phone_0000.png",
+      "captures/phone/phone_0001.png",
+      "captures/phone/phone_0002.png",
+      "captures/phone/phone_0003.png",
+      "captures/phone/phone_0004.png",
+      "captures/phone/phone_0005.png",
+      "captures/phone/phone_0006.png",
+      "captures/phone/phone_0007.png",
+      "captures/phone/phone_0008.png",
+      "captures/phone/phone_0009.png",
+      "captures/phone/phone_0010.png",
+      "captures/phone/phone_0011.png",
+      "captures/phone/phone_0012.png",
+      "captures/phone/phone_0013.png",
+      "captures/phone/phone_0014.png",
+      "captures/phone/phone_0015.png",
+      "captures/phone/phone_0016.png",
+      "captures/phone/phone_0017.png",
+      "captures/phone/phone_0018.png",
+      "captures/phone/phone_0019.png",
+      "captures/phone/phone_0020.png",
+      "captures/phone/phone_0021.png",
+      "captures/phone/phone_0022.png",
+      "captures/phone/phone_0023.png",
+      "captures/phone/phone_0024.png",
+      "captures/phone/phone_0025.png",
+      "captures/phone/phone_0026.png",
+      "captures/phone/phone_0027.png",
+      "captures/phone/phone_0028.png",
+      "captures/phone/phone_0029.png",
+      "captures/phone/phone_0030.png",
+      "captures/phone/phone_0031.png",
+      "captures/phone/phone_0032.png",
+      "captures/phone/phone_0033.png",
+      "captures/phone/phone_0034.png",
+      "captures/phone/phone_0035.png",
+      "captures/phone/phone_0036.png",
+      "captures/phone/phone_0037.png",
+      "captures/phone/phone_0038.png",
+      "captures/phone/phone_0039.png",
+      "captures/phone/phone_0040.png",
+      "captures/phone/phone_0041.png",
+      "captures/phone/phone_0042.png",
+      "captures/phone/phone_0043.png",
+      "captures/phone/phone_0044.png",
+      "captures/phone/phone_0045.png",
+      "captures/phone/phone_0046.png",
+      "captures/phone/phone_0047.png",
+      "captures/phone/phone_0048.png",
+      "captures/phone/phone_0049.png",
+      "captures/phone/phone_0050.png",
+      "captures/phone/phone_0051.png",
+      "captures/phone/phone_0052.png",
+      "captures/phone/phone_0053.png",
+      "captures/phone/phone_0054.png",
+      "captures/phone/phone_0055.png",
+      "captures/phone/phone_0056.png",
+      "captures/phone/phone_0057.png",
+      "captures/phone/phone_0058.png",
+      "captures/phone/phone_0059.png",
+      "captures/phone/phone_0060.png",
+      "captures/phone/phone_0061.png",
+      "captures/phone/phone_0062.png",
+      "captures/phone/phone_0063.png",
+      "captures/phone/phone_0064.png",
+      "captures/phone/phone_0065.png",
+      "captures/phone/phone_0066.png",
+      "captures/phone/phone_0067.png",
+      "captures/phone/phone_0068.png",
+      "captures/phone/phone_0069.png",
+      "captures/phone/phone_0070.png",
+      "captures/phone/phone_0071.png",
+      "captures/phone/phone_0072.png",
+      "captures/phone/phone_0073.png",
+      "captures/phone/phone_0074.png",
+      "captures/phone/phone_0075.png",
+      "captures/phone/phone_0076.png",
+      "captures/phone/phone_0077.png",
+      "captures/phone/phone_0078.png",
+      "captures/powerbank/powerbank_0000.png",
+      "captures/powerbank/powerbank_0001.png",
+      "captures/powerbank/powerbank_0002.png",
+      "captures/powerbank/powerbank_0003.png",
+      "captures/powerbank/powerbank_0004.png",
+      "captures/powerbank/powerbank_0005.png",
+      "captures/powerbank/powerbank_0006.png",
+      "captures/powerbank/powerbank_0007.png",
+      "captures/powerbank/powerbank_0009.png",
+      "captures/powerbank/powerbank_0010.png",
+      "captures/powerbank/powerbank_0011.png",
+      "captures/powerbank/powerbank_0012.png",
+      "captures/powerbank/powerbank_0013.png",
+      "captures/powerbank/powerbank_0014.png",
+      "captures/powerbank/powerbank_0015.png",
+      "captures/powerbank/powerbank_0016.png",
+      "captures/powerbank/powerbank_0017.png",
+      "captures/powerbank/powerbank_0018.png",
+      "captures/powerbank/powerbank_0019.png",
+      "captures/powerbank/powerbank_0020.png",
+      "captures/powerbank/powerbank_0021.png",
+      "captures/powerbank/powerbank_0022.png",
+      "captures/powerbank/powerbank_0023.png",
+      "captures/powerbank/powerbank_0024.png",
+      "captures/powerbank/powerbank_0025.png",
+      "captures/powerbank/powerbank_0026.png",
+      "captures/powerbank/powerbank_0027.png",
+      "captures/powerbank/powerbank_0028.png",
+      "captures/powerbank/powerbank_0029.png",
+      "captures/powerbank/powerbank_0031.png",
+      "captures/powerbank/powerbank_0032.png",
+      "captures/powerbank/powerbank_0033.png",
+      "captures/powerbank/powerbank_0040.png",
+      "captures/powerbank/powerbank_0041.png",
+      "captures/powerbank/powerbank_0042.png",
+      "captures/powerbank/powerbank_0043.png",
+      "captures/powerbank/powerbank_0044.png",
+      "captures/powerbank/powerbank_0045.png",
+      "captures/powerbank/powerbank_0046.png",
+      "captures/powerbank/powerbank_0047.png",
+      "captures/powerbank/powerbank_0048.png",
+      "captures/powerbank/powerbank_0049.png",
+      "captures/powerbank/powerbank_0050.png",
+      "captures/powerbank/powerbank_0051.png",
+      "captures/powerbank/powerbank_0052.png",
+      "captures/powerbank/powerbank_0053.png",
+      "captures/powerbank/powerbank_0054.png",
+      "captures/powerbank/powerbank_0055.png",
+      "captures/powerbank/powerbank_0056.png",
+      "captures/powerbank/powerbank_0057.png",
+      "captures/powerbank/powerbank_0058.png",
+      "captures/powerbank/powerbank_0059.png",
+      "captures/powerbank/powerbank_0060.png",
+      "captures/powerbank/powerbank_0061.png",
+      "captures/powerbank/powerbank_0062.png",
+      "captures/powerbank/powerbank_0063.png",
+      "captures/powerbank/powerbank_0064.png",
+      "captures/powerbank/powerbank_0065.png",
+      "captures/powerbank/powerbank_0066.png",
+      "captures/powerbank/powerbank_0067.png",
+      "captures/powerbank/powerbank_0068.png",
+      "captures/powerbank/powerbank_0069.png",
+      "captures/powerbank/powerbank_0070.png",
+      "captures/powerbank/powerbank_0071.png",
+      "captures/powerbank/powerbank_0072.png",
+      "captures/powerbank/powerbank_0073.png",
+      "captures/powerbank/powerbank_0074.png",
+      "captures/powerbank/powerbank_0075.png",
+      "captures/powerbank/powerbank_0076.png",
+      "captures/powerbank/powerbank_0077.png",
+      "captures/powerbank/powerbank_0078.png",
+      "captures/powerbank/powerbank_0079.png",
+      "captures/powerbank/powerbank_0080.png",
+      "captures/powerbank/powerbank_0081.png",
+      "captures/powerbank/powerbank_0082.png",
+      "captures/powerbank/powerbank_0083.png",
+      "captures/powerbank/powerbank_0084.png",
+      "captures/powerbank/powerbank_0085.png",
+      "captures/powerbank/powerbank_0086.png",
+      "captures/scissors/scissors_0000.png",
+      "captures/scissors/scissors_0001.png",
+      "captures/scissors/scissors_0002.png",
+      "captures/scissors/scissors_0003.png",
+      "captures/scissors/scissors_0004.png",
+      "captures/scissors/scissors_0005.png",
+      "captures/scissors/scissors_0006.png",
+      "captures/scissors/scissors_0007.png",
+      "captures/scissors/scissors_0008.png",
+      "captures/scissors/scissors_0009.png",
+      "captures/scissors/scissors_0010.png",
+      "captures/scissors/scissors_0011.png",
+      "captures/scissors/scissors_0012.png",
+      "captures/scissors/scissors_0013.png",
+      "captures/scissors/scissors_0014.png",
+      "captures/scissors/scissors_0015.png",
+      "captures/scissors/scissors_0016.png",
+      "captures/scissors/scissors_0017.png",
+      "captures/scissors/scissors_0018.png",
+      "captures/scissors/scissors_0034.png",
+      "captures/scissors/scissors_0035.png",
+      "captures/scissors/scissors_0036.png",
+      "captures/scissors/scissors_0037.png",
+      "captures/scissors/scissors_0041.png",
+      "captures/scissors/scissors_0042.png",
+      "captures/scissors/scissors_0043.png",
+      "captures/scissors/scissors_0044.png",
+      "captures/scissors/scissors_0045.png",
+      "captures/scissors/scissors_0046.png",
+      "captures/scissors/scissors_0047.png",
+      "captures/scissors/scissors_0048.png",
+      "captures/scissors/scissors_0049.png",
+      "captures/scissors/scissors_0050.png",
+      "captures/scissors/scissors_0051.png",
+      "captures/scissors/scissors_0052.png",
+      "captures/scissors/scissors_0053.png",
+      "captures/scissors/scissors_0054.png",
+      "captures/scissors/scissors_0055.png",
+      "captures/scissors/scissors_0056.png",
+      "captures/scissors/scissors_0057.png",
+      "captures/scissors/scissors_0058.png",
+      "captures/scissors/scissors_0059.png",
+      "captures/scissors/scissors_0060.png",
+      "captures/scissors/scissors_0061.png",
+      "captures/scissors/scissors_0062.png",
+      "captures/scissors/scissors_0063.png",
+      "captures/scissors/scissors_0068.png",
+      "captures/scissors/scissors_0069.png",
+      "captures/scissors/scissors_0070.png",
+      "captures/scissors/scissors_0071.png",
+      "captures/scissors/scissors_0072.png",
+      "captures/scissors/scissors_0073.png",
+      "captures/scissors/scissors_0074.png",
+      "captures/scissors/scissors_0075.png",
+      "captures/scissors/scissors_0076.png",
+      "captures/scissors/scissors_0077.png",
+      "captures/scissors/scissors_0078.png",
+      "captures/scissors/scissors_0079.png",
+      "captures/scissors/scissors_0080.png",
+      "captures/scissors/scissors_0081.png",
+      "captures/scissors/scissors_0082.png",
+      "captures/scissors/scissors_0083.png",
+      "captures/scissors/scissors_0084.png",
+      "captures/scissors/scissors_0085.png",
+      "captures/scissors/scissors_0086.png",
+      "captures/scissors/scissors_0087.png",
+      "captures/scissors/scissors_0088.png",
+      "captures/scissors/scissors_0089.png",
+      "captures/scissors/scissors_0090.png",
+      "captures/scissors/scissors_0091.png",
+      "captures/scissors/scissors_0092.png",
+      "captures/scissors/scissors_0093.png",
+      "captures/wallet/wallet_0000.png",
+      "captures/wallet/wallet_0001.png",
+      "captures/wallet/wallet_0002.png",
+      "captures/wallet/wallet_0003.png",
+      "captures/wallet/wallet_0004.png",
+      "captures/wallet/wallet_0005.png",
+      "captures/wallet/wallet_0006.png",
+      "captures/wallet/wallet_0008.png",
+      "captures/wallet/wallet_0009.png",
+      "captures/wallet/wallet_0010.png",
+      "captures/wallet/wallet_0011.png",
+      "captures/wallet/wallet_0012.png",
+      "captures/wallet/wallet_0024.png",
+      "captures/wallet/wallet_0025.png",
+      "captures/wallet/wallet_0026.png",
+      "captures/wallet/wallet_0027.png",
+      "captures/wallet/wallet_0028.png",
+      "captures/wallet/wallet_0029.png",
+      "captures/wallet/wallet_0030.png",
+      "captures/wallet/wallet_0031.png",
+      "captures/wallet/wallet_0032.png",
+      "captures/wallet/wallet_0033.png",
+      "captures/wallet/wallet_0034.png",
+      "captures/wallet/wallet_0035.png",
+      "captures/wallet/wallet_0036.png",
+      "captures/wallet/wallet_0037.png",
+      "captures/wallet/wallet_0038.png",
+      "captures/wallet/wallet_0039.png",
+      "captures/wallet/wallet_0040.png",
+      "captures/wallet/wallet_0041.png",
+      "captures/wallet/wallet_0071.png",
+      "captures/wallet/wallet_0072.png",
+      "captures/wallet/wallet_0073.png",
+      "captures/wallet/wallet_0074.png",
+      "captures/wallet/wallet_0075.png",
+      "captures/wallet/wallet_0076.png",
+      "captures/wallet/wallet_0077.png",
+      "captures/wallet/wallet_0078.png",
+      "captures/wallet/wallet_0079.png",
+      "captures/wallet/wallet_0080.png",
+      "captures/wallet/wallet_0081.png",
+      "captures/wallet/wallet_0082.png",
+      "captures/wallet/wallet_0083.png",
+      "captures/wallet/wallet_0084.png",
+      "captures/wallet/wallet_0085.png",
+      "captures/wallet/wallet_0086.png",
+      "captures/wallet/wallet_0087.png",
+      "captures/wallet/wallet_0088.png",
+      "captures/wallet/wallet_0089.png",
+      "captures/wallet/wallet_0090.png",
+      "captures/wallet/wallet_0091.png",
+      "captures/wallet/wallet_0092.png",
+      "captures/wallet/wallet_0093.png",
+      "captures/wallet/wallet_0094.png",
+      "captures/wallet/wallet_0095.png",
+      "captures/wallet/wallet_0096.png",
+      "captures/wallet/wallet_0097.png",
+      "captures/wallet/wallet_0098.png",
+      "captures/wallet/wallet_0099.png",
+      "captures/wallet/wallet_0100.png",
+      "captures/wallet/wallet_0101.png",
+      "captures/wallet/wallet_0102.png",
+      "captures/wallet/wallet_0103.png",
+      "captures/wallet/wallet_0104.png",
+      "captures/wallet/wallet_0105.png",
+      "captures/wallet/wallet_0106.png",
+      "captures/wallet/wallet_0107.png",
+      "captures/wallet/wallet_0108.png",
+      "captures/wallet/wallet_0109.png",
+      "captures/wallet/wallet_0110.png",
+      "captures/wallet/wallet_0111.png",
+      "captures/wallet/wallet_0112.png",
+      "captures/wallet/wallet_0115.png",
+      "captures/wallet/wallet_0116.png",
+      "captures/wallet/wallet_0117.png",
+      "captures/wallet/wallet_0119.png",
+      "captures/wallet/wallet_0121.png",
+      "captures/wallet/wallet_0122.png",
+      "captures/wallet/wallet_0123.png",
+      "captures/wallet/wallet_0124.png",
+      "captures/wallet/wallet_0125.png",
+      "captures/wallet/wallet_0126.png",
+      "captures/wallet/wallet_0127.png"
+    ],
+    "test": [
+      "captures/phone/phone_0082.png",
+      "captures/phone/phone_0083.png",
+      "captures/phone/phone_0084.png",
+      "captures/phone/phone_0085.png",
+      "captures/phone/phone_0086.png",
+      "captures/phone/phone_0087.png",
+      "captures/phone/phone_0088.png",
+      "captures/phone/phone_0089.png",
+      "captures/phone/phone_0090.png",
+      "captures/phone/phone_0091.png",
+      "captures/phone/phone_0092.png",
+      "captures/phone/phone_0093.png",
+      "captures/phone/phone_0094.png",
+      "captures/phone/phone_0095.png",
+      "captures/powerbank/powerbank_0090.png",
+      "captures/powerbank/powerbank_0091.png",
+      "captures/powerbank/powerbank_0092.png",
+      "captures/powerbank/powerbank_0093.png",
+      "captures/powerbank/powerbank_0094.png",
+      "captures/powerbank/powerbank_0095.png",
+      "captures/powerbank/powerbank_0096.png",
+      "captures/powerbank/powerbank_0097.png",
+      "captures/powerbank/powerbank_0100.png",
+      "captures/powerbank/powerbank_0101.png",
+      "captures/powerbank/powerbank_0102.png",
+      "captures/powerbank/powerbank_0103.png",
+      "captures/powerbank/powerbank_0104.png",
+      "captures/powerbank/powerbank_0105.png",
+      "captures/powerbank/powerbank_0106.png",
+      "captures/scissors/scissors_0097.png",
+      "captures/scissors/scissors_0098.png",
+      "captures/scissors/scissors_0099.png",
+      "captures/scissors/scissors_0100.png",
+      "captures/scissors/scissors_0101.png",
+      "captures/scissors/scissors_0102.png",
+      "captures/scissors/scissors_0103.png",
+      "captures/scissors/scissors_0104.png",
+      "captures/scissors/scissors_0105.png",
+      "captures/scissors/scissors_0106.png",
+      "captures/scissors/scissors_0107.png",
+      "captures/scissors/scissors_0108.png",
+      "captures/scissors/scissors_0109.png",
+      "captures/wallet/wallet_0131.png",
+      "captures/wallet/wallet_0132.png",
+      "captures/wallet/wallet_0134.png",
+      "captures/wallet/wallet_0135.png",
+      "captures/wallet/wallet_0136.png",
+      "captures/wallet/wallet_0137.png",
+      "captures/wallet/wallet_0138.png",
+      "captures/wallet/wallet_0139.png",
+      "captures/wallet/wallet_0140.png",
+      "captures/wallet/wallet_0141.png",
+      "captures/wallet/wallet_0142.png",
+      "captures/wallet/wallet_0145.png",
+      "captures/wallet/wallet_0146.png",
+      "captures/wallet/wallet_0147.png",
+      "captures/wallet/wallet_0151.png"
+    ],
+    "test_gap": [
+      "captures/phone/phone_0079.png",
+      "captures/phone/phone_0080.png",
+      "captures/phone/phone_0081.png",
+      "captures/powerbank/powerbank_0087.png",
+      "captures/powerbank/powerbank_0088.png",
+      "captures/powerbank/powerbank_0089.png",
+      "captures/scissors/scissors_0094.png",
+      "captures/scissors/scissors_0095.png",
+      "captures/scissors/scissors_0096.png",
+      "captures/wallet/wallet_0128.png",
+      "captures/wallet/wallet_0129.png",
+      "captures/wallet/wallet_0130.png"
+    ],
+    "fold_validation": [
+      [
+        "captures/phone/phone_0024.png",
+        "captures/phone/phone_0025.png",
+        "captures/phone/phone_0026.png",
+        "captures/phone/phone_0027.png",
+        "captures/phone/phone_0028.png",
+        "captures/phone/phone_0029.png",
+        "captures/phone/phone_0030.png",
+        "captures/phone/phone_0031.png",
+        "captures/phone/phone_0032.png",
+        "captures/phone/phone_0033.png",
+        "captures/phone/phone_0034.png",
+        "captures/phone/phone_0035.png",
+        "captures/phone/phone_0036.png",
+        "captures/powerbank/powerbank_0025.png",
+        "captures/powerbank/powerbank_0026.png",
+        "captures/powerbank/powerbank_0027.png",
+        "captures/powerbank/powerbank_0028.png",
+        "captures/powerbank/powerbank_0029.png",
+        "captures/powerbank/powerbank_0031.png",
+        "captures/powerbank/powerbank_0032.png",
+        "captures/powerbank/powerbank_0033.png",
+        "captures/powerbank/powerbank_0040.png",
+        "captures/powerbank/powerbank_0041.png",
+        "captures/powerbank/powerbank_0042.png",
+        "captures/powerbank/powerbank_0043.png",
+        "captures/powerbank/powerbank_0044.png",
+        "captures/scissors/scissors_0037.png",
+        "captures/scissors/scissors_0041.png",
+        "captures/scissors/scissors_0042.png",
+        "captures/scissors/scissors_0043.png",
+        "captures/scissors/scissors_0044.png",
+        "captures/scissors/scissors_0045.png",
+        "captures/scissors/scissors_0046.png",
+        "captures/scissors/scissors_0047.png",
+        "captures/scissors/scissors_0048.png",
+        "captures/scissors/scissors_0049.png",
+        "captures/scissors/scissors_0050.png",
+        "captures/scissors/scissors_0051.png",
+        "captures/wallet/wallet_0037.png",
+        "captures/wallet/wallet_0038.png",
+        "captures/wallet/wallet_0039.png",
+        "captures/wallet/wallet_0040.png",
+        "captures/wallet/wallet_0041.png",
+        "captures/wallet/wallet_0071.png",
+        "captures/wallet/wallet_0072.png",
+        "captures/wallet/wallet_0073.png",
+        "captures/wallet/wallet_0074.png",
+        "captures/wallet/wallet_0075.png",
+        "captures/wallet/wallet_0076.png",
+        "captures/wallet/wallet_0077.png",
+        "captures/wallet/wallet_0078.png"
+      ],
+      [
+        "captures/phone/phone_0051.png",
+        "captures/phone/phone_0052.png",
+        "captures/phone/phone_0053.png",
+        "captures/phone/phone_0054.png",
+        "captures/phone/phone_0055.png",
+        "captures/phone/phone_0056.png",
+        "captures/phone/phone_0057.png",
+        "captures/phone/phone_0058.png",
+        "captures/phone/phone_0059.png",
+        "captures/phone/phone_0060.png",
+        "captures/phone/phone_0061.png",
+        "captures/phone/phone_0062.png",
+        "captures/phone/phone_0063.png",
+        "captures/powerbank/powerbank_0059.png",
+        "captures/powerbank/powerbank_0060.png",
+        "captures/powerbank/powerbank_0061.png",
+        "captures/powerbank/powerbank_0062.png",
+        "captures/powerbank/powerbank_0063.png",
+        "captures/powerbank/powerbank_0064.png",
+        "captures/powerbank/powerbank_0065.png",
+        "captures/powerbank/powerbank_0066.png",
+        "captures/powerbank/powerbank_0067.png",
+        "captures/powerbank/powerbank_0068.png",
+        "captures/powerbank/powerbank_0069.png",
+        "captures/powerbank/powerbank_0070.png",
+        "captures/powerbank/powerbank_0071.png",
+        "captures/scissors/scissors_0069.png",
+        "captures/scissors/scissors_0070.png",
+        "captures/scissors/scissors_0071.png",
+        "captures/scissors/scissors_0072.png",
+        "captures/scissors/scissors_0073.png",
+        "captures/scissors/scissors_0074.png",
+        "captures/scissors/scissors_0075.png",
+        "captures/scissors/scissors_0076.png",
+        "captures/scissors/scissors_0077.png",
+        "captures/scissors/scissors_0078.png",
+        "captures/scissors/scissors_0079.png",
+        "captures/scissors/scissors_0080.png",
+        "captures/wallet/wallet_0095.png",
+        "captures/wallet/wallet_0096.png",
+        "captures/wallet/wallet_0097.png",
+        "captures/wallet/wallet_0098.png",
+        "captures/wallet/wallet_0099.png",
+        "captures/wallet/wallet_0100.png",
+        "captures/wallet/wallet_0101.png",
+        "captures/wallet/wallet_0102.png",
+        "captures/wallet/wallet_0103.png",
+        "captures/wallet/wallet_0104.png",
+        "captures/wallet/wallet_0105.png",
+        "captures/wallet/wallet_0106.png",
+        "captures/wallet/wallet_0107.png"
+      ]
+    ]
+  },
+  "packaged_variant": "selected",
+  "pc_c_parity": {
+    "matches": 57,
+    "max_abs_logit_error": 6.678686522931798e-06
+  }
+}
