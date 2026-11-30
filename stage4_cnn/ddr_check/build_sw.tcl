@@ -1,6 +1,6 @@
-# Build the stage4_ddr ARM apps against bitstream/term_top.hdf (DDR3 enabled)
+# Build the ddr_check ARM apps against bitstream/term_top.hdf (DDR3 enabled)
 #   C:\Xilinx\SDK\2019.1\bin\xsct.bat build_sw.tcl                 (CNN = our 3-class model)
-#   C:\Xilinx\SDK\2019.1\bin\xsct.bat build_sw.tcl ../stage4_cnn/teammate_v2
+#   C:\Xilinx\SDK\2019.1\bin\xsct.bat build_sw.tcl ../teammate_v2
 # Output:
 #   bitstream/ddr_test.elf  : DDR3 test, linked into OCM (tests the whole 1 GB)
 #   bitstream/cnn_ddr.elf   : stage 4 CNN app (stage4_cnn/board/sdk_src/main.c), linked into DDR
@@ -8,14 +8,14 @@
 set here  [file normalize [file dirname [info script]]]
 set ws    $here/vivado/sw
 set stage $here/vivado/src_stage
-set model [file normalize [expr {$argc > 0 ? [file join $here [lindex $argv 0]] : "$here/../stage4_cnn"}]]
+set model [file normalize [expr {$argc > 0 ? [file join $here [lindex $argv 0]] : "$here/.."}]]
 set wh $model/sdk/cnn_weights.h
 if {![file exists $wh]} { set wh $model/out/cnn_weights.h }
 puts "MODEL: $model  (weights: $wh)"
 
 file delete -force $ws $stage
 file mkdir $ws $stage
-foreach f [list $here/../stage4_cnn/board/sdk_src/main.c $model/sdk/cnn.c $model/sdk/cnn.h $wh] {
+foreach f [list $here/../board/sdk_src/main.c $model/sdk/cnn.c $model/sdk/cnn.h $wh] {
     file copy -force $f $stage/
 }
 setws $ws

@@ -1,4 +1,4 @@
-# stage4_ddr: DDR3 1GB 켜기
+# stage4_cnn/ddr_check: DDR3 1GB 켜기 (검증용)
 
 3단계(capture)와 PL 로직은 같고, Zynq PS의 **DDR3 1GB를 켠** 버전이다.
 수업 실습 프로젝트(9/28, 10/19, 11/2)와 1~4단계는 모두 DDR이 꺼져 있었다(OCM 약 256KB만 사용).
@@ -22,11 +22,11 @@ DDR을 켜면 더 큰 입력(예: 64×64)이나 더 큰 CNN을 올릴 수 있다
 ## 빌드와 실행
 
 ```bat
-cd C:\workspace_SoC\SoC_Term_project\stage4_ddr
+cd C:\workspace_SoC\SoC_Term_project\stage4_cnn\ddr_check
 C:\Xilinx\Vivado\2019.1\bin\vivado.bat -mode batch -source package_ip.tcl
 C:\Xilinx\Vivado\2019.1\bin\vivado.bat -mode batch -source create_project.tcl
 C:\Xilinx\Vivado\2019.1\bin\vivado.bat -mode batch -source build.tcl
-C:\Xilinx\SDK\2019.1\bin\xsct.bat build_sw.tcl ../stage4_cnn/teammate_v2   & rem 인자 없으면 우리 3클래스 모델
+C:\Xilinx\SDK\2019.1\bin\xsct.bat build_sw.tcl ../teammate_v2   & rem 인자 없으면 우리 3클래스 모델
 C:\Xilinx\SDK\2019.1\bin\xsct.bat run_app.tcl ddr_test    & rem DDR 테스트 (UART 460800으로 결과)
 C:\Xilinx\SDK\2019.1\bin\xsct.bat run_app.tcl cnn_ddr     & rem DDR에서 CNN 실행
 ```

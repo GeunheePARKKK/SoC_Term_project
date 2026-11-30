@@ -1,4 +1,4 @@
-# Block design "system": Zynq PS + capture IP   (stage4_ddr = stage3 + DDR3 enabled)
+# Block design "system": Zynq PS + capture IP   (stage4_cnn/ddr_check = stage3 + DDR3 enabled)
 #   PS : UART1 (MIO 48..49, 1.8V), DDR3 1 GB ON, M_AXI_GP0 on, FCLK_CLK0 100 MHz
 #   DDR3 settings = lecture PDF RPS_Zynq_Rev_2_5.pdf p.174 (board RPS-Z7020-TK):
 #     DDR3, MT41J256M16 RE-125, 32 bit, internal Vref, training (write leveling / read gate / read data eye),

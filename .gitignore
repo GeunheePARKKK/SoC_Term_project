@@ -22,4 +22,4 @@ __pycache__/
 stage5_scanner/vivado/
 stage5_scanner/captures/
 stage4_cnn/board/vivado/
-stage4_ddr/vivado/
+stage4_cnn/ddr_check/vivado/

@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- term_top : Term project stage4_ddr top level (stage 3 + DDR3 1 GB)
+-- term_top : Term project stage4_cnn/ddr_check top level (stage 3 + DDR3 1 GB)
 --   - system_wrapper : block design "system"
 --                        Zynq PS (UART1, DDR3 1 GB, M_AXI_GP0 on)
 --                        + capture_0 (AXI4-Lite capture IP, 0x43C0_0000)

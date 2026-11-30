@@ -1,5 +1,5 @@
 /*
- * stage4_ddr : DDR3 test (program runs from OCM, tests DDR at 0x0010_0000 .. 0x3FFF_FFFF)
+ * ddr_check : DDR3 test (program runs from OCM, tests DDR at 0x0010_0000 .. 0x3FFF_FFFF)
  *
  *  UART1 460800 bps. Data cache is turned off during the test so every access really goes to DDR.
  *  Tests

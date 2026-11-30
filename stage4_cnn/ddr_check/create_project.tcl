@@ -1,4 +1,4 @@
-# Recreate the stage4_ddr Vivado project (stage 3 + DDR3): vivado/stage4ddr.xpr
+# Recreate the ddr_check Vivado project (stage 3 + DDR3): vivado/stage4ddr.xpr
 #   C:\Xilinx\Vivado\2019.1\bin\vivado.bat -mode batch -source create_project.tcl
 # (run package_ip.tcl first if ip_repo/capture_1.0/component.xml is missing)
 set here [file normalize [file dirname [info script]]]
