@@ -8,6 +8,8 @@ Changes from the teammate's script
   - prints progress every epoch
   - also writes the board files: sdk/cnn.c, sdk/cnn.h (class count + names), sdk/cnn_weights.h
   - optional --cap N: use at most N photos per class (wallet has 185, the others 100)
+  - optional --bright A: random brightness x(1-A)..(1+A) and contrast per training image
+  - at the end, classifies extra photos in live_check/<class>/*.png (live board frames not in the dataset)
 
 Recipe (teammate v3, 128_five_conv): input 128x128 (no downsampling), conv 12/20/28/32/32 + ReLU + maxpool, FC,
   AdamW lr 1e-3, cosine LR, batch 16, best validation epoch kept, seeds 42 and 123 -> best by validation.
@@ -71,6 +73,10 @@ def load(data_dir, folders, cap):
     return np.stack(frames), torch.tensor(labels), names, np.array(split), groups
 
 
+def side_of(spec):
+    return spec[0]
+
+
 def inputs(frames, size):
     scale = 128 // size
     if scale != 1:
@@ -103,7 +109,17 @@ def evaluate(model, x, y, n_cls):
             "confusion": matrix.tolist()}, logits, pred
 
 
-def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0):
+def brightness_aug(xb, amount):
+    """random per-image brightness (x0.7..1.3 for amount 0.3) and contrast (x0.8..1.2) -
+    breaks the 'this class was shot in a brighter session' shortcut"""
+    b = xb.shape[0]
+    bright = torch.empty(b, 1, 1, 1).uniform_(1 - amount, 1 + amount)
+    contrast = torch.empty(b, 1, 1, 1).uniform_(1 - amount * 2 / 3, 1 + amount * 2 / 3)
+    mean = xb.mean(dim=(1, 2, 3), keepdim=True)
+    return (((xb - mean) * contrast + mean) * bright).clamp(0, 1)
+
+
+def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0, bright=0.0):
     torch.manual_seed(seed)
     model = Model(*spec, n_cls)
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=0)
@@ -114,7 +130,8 @@ def train(spec, n_cls, x, y, idx, val, epochs, seed, tag, t0):
         tot, nb = 0.0, 0
         for selected in idx[torch.randperm(len(idx))].split(16):
             optimizer.zero_grad()
-            loss = F.cross_entropy(model(x[selected]), y[selected])
+            xb = brightness_aug(x[selected], bright) if bright > 0 else x[selected]
+            loss = F.cross_entropy(model(xb), y[selected])
             loss.backward()
             optimizer.step()
             tot += loss.item(); nb += 1
@@ -165,6 +182,10 @@ def main():
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--cap", type=int, default=0, help="max photos per class (0 = all)")
     p.add_argument("--models", nargs="+", choices=SPECS, default=["128_five_conv"])
+    p.add_argument("--bright", type=float, default=0.0,
+                   help="brightness augmentation amount, e.g. 0.3 = x0.7..1.3 brightness (0 = off)")
+    p.add_argument("--check", type=Path, default=HERE / "live_check",
+                   help="folder of extra photos <class>/<*.png> (e.g. live board frames) to classify at the end")
     args = p.parse_args()
     torch.set_num_threads(max(1, min(8, os.cpu_count() or 4)))
     t0 = time.time()
@@ -184,7 +205,7 @@ def main():
         x = inputs(frames, spec[0])
         runs, best = [], None
         for seed in (42, 123):
-            key, epoch, state, stats = train(spec, n_cls, x, y, idx, val, args.epochs, seed, name, t0)
+            key, epoch, state, stats = train(spec, n_cls, x, y, idx, val, args.epochs, seed, name, t0, args.bright)
             runs.append({"seed": seed, "epoch": epoch, "validation": stats})
             if best is None or key > best[0]:
                 best = key, epoch, state, stats, seed
@@ -201,7 +222,25 @@ def main():
                     for i, a, b in zip(test.tolist(), scores, pred)]
         (folder / "test_vectors.json").write_text(json.dumps({"classes": classes, "examples": examples}, indent=1))
         side, channels, gap = spec
+        # extra check on photos that are not in the dataset (e.g. live board frames)
+        check = []
+        if args.check and args.check.is_dir():
+            for cdir in sorted(d for d in args.check.iterdir() if d.is_dir()):
+                for f in sorted(cdir.glob("*.png")):
+                    a = np.array(Image.open(f).convert("RGB"))[None]
+                    with torch.inference_mode():
+                        lg = model(inputs(a, side_of(spec)))[0]
+                    pred = classes[int(lg.argmax())]
+                    check.append({"file": f"{cdir.name}/{f.name}", "truth": cdir.name, "pred": pred,
+                                  "logits": [round(float(v), 2) for v in lg]})
+            if check:
+                ok = sum(c["pred"] == NAME_OF.get(c["truth"], c["truth"]) for c in check)
+                print(f"   extra check ({args.check.name}): {ok}/{len(check)} correct", flush=True)
+                for c in check:
+                    print(f"      {c['file']:28s} -> {c['pred']:9s} logits {c['logits']}", flush=True)
+
         report = {"classes": classes, "folders": args.folders, "data": str(args.data), "cap": args.cap,
+                  "bright": args.bright, "extra_check": check,
                   "input_size": side, "channels": channels, "gap": gap,
                   "parameters": sum(q.numel() for q in model.parameters()),
                   "counts": counts, "runs": runs, "selected_seed": seed, "selected_epoch": epoch,
