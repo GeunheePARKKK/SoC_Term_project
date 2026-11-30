@@ -52,6 +52,10 @@ SCISSORS  DANGER     클래스 + 등급 (scissors DANGER, power_bank CHECK, phon
 SCORE 6.40 381MS     가장 큰 logit + 추론 시간
 ```
 
+## 보드 확인 (2026-11-30, 타이밍 제약 + 새 모델)
+- 줄무늬: 타이밍 제약 넣은 빌드로 20장 캡처 → **줄무늬 0장** (제약 없던 빌드는 새 사진 100장 중 75장)
+- 모델: `stage4_cnn/train_128/out/128_five_conv` (captures_2, phone/scissors/wallet) → 보드 vs PC **51/51 일치**, 49/51 정답, 추론 381 ms
+
 ## 진행 상황
 - 5-A 박스: IP 계산은 정상 확인 (정지 장면 바뀐 블록 0). 물건이 있으면 300~800블록이 바뀜 → 자동 화이트밸런스 의심, 측정 중
 - 5-B Text LCD: ✅
