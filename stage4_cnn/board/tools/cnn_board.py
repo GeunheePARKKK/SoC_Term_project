@@ -6,6 +6,9 @@ Stage 4 PC tool for the board CNN (board side: stage4_cnn/board/sdk_src/main.c, 
            py -3 stage4_cnn\\board\\tools\\cnn_board.py --port COM23 test
   live : board captures from the camera and classifies; prints one line per frame (Ctrl+C stops)
            py -3 stage4_cnn\\board\\tools\\cnn_board.py --port COM23 live
+         --alarm : play tools\\sounds\\alarm.wav on the laptop when "scissors" is predicted
+                   continuously for 2 s (once per detection; --danger / --hold / --rearm to change)
+           py -3 stage4_cnn\\board\\tools\\cnn_board.py --port COM23 live --alarm
 """
 import argparse
 import json
@@ -85,7 +88,43 @@ def run_test(ser, vectors, data_dir, tol):
     return 0 if agree == len(ex) else 1
 
 
-def run_live(ser):
+class Alarm:
+    """Plays the alarm WAV when the same danger class is predicted continuously for `hold` seconds.
+    Plays once per detection; re-arms after that class has been gone for `rearm` seconds."""
+
+    def __init__(self, wav, classes, hold, rearm):
+        self.wav, self.classes, self.hold, self.rearm = wav, set(classes), hold, rearm
+        self.since = None        # time the current run of danger predictions started
+        self.last_seen = 0.0     # last time a danger class was predicted
+        self.fired = False
+        self.ok = False
+        try:
+            import winsound
+            self.winsound = winsound
+            self.ok = os.path.isfile(wav)
+        except ImportError:
+            self.winsound = None
+        if not self.ok:
+            print(f"[alarm] WAV not found or not on Windows: {wav}  -> alarm disabled", flush=True)
+
+    def update(self, cls):
+        now = time.time()
+        if cls in self.classes:
+            self.last_seen = now
+            if self.since is None:
+                self.since = now
+            if not self.fired and now - self.since >= self.hold:
+                self.fired = True
+                print(f"*** ALARM: {cls} for {self.hold:.1f} s ***", flush=True)
+                if self.ok:   # async: keeps reading UART while the sound plays
+                    self.winsound.PlaySound(self.wav, self.winsound.SND_FILENAME | self.winsound.SND_ASYNC)
+        else:
+            self.since = None    # the run of danger predictions is broken
+            if self.fired and now - self.last_seen >= self.rearm:
+                self.fired = False
+
+
+def run_live(ser, alarm=None):
     ser.reset_input_buffer()
     ser.write(b"l")
     print("live: put an object under the camera (Ctrl+C to stop)")
@@ -94,6 +133,8 @@ def run_live(ser):
             line = read_line(ser, 10.0)
             if line:
                 print(line, flush=True)
+                if alarm and line.startswith("PRED "):
+                    alarm.update(line.split()[1])
     except KeyboardInterrupt:
         pass
     finally:
@@ -110,13 +151,20 @@ def main():
     ap.add_argument("--vectors", default=os.path.join(REPO, "stage4_cnn", "out", "test_vectors.json"))
     ap.add_argument("--data", default=os.path.join(REPO, "stage3_capture", "captures"))
     ap.add_argument("--tol", type=float, default=1e-3)
+    ap.add_argument("--alarm", action="store_true",
+                    help="live: play the alarm sound when a danger class is seen continuously for --hold seconds")
+    ap.add_argument("--alarm-wav", default=os.path.join(HERE, "sounds", "alarm.wav"))
+    ap.add_argument("--danger", nargs="+", default=["scissors"], help="class names that trigger the alarm")
+    ap.add_argument("--hold", type=float, default=2.0, help="seconds of continuous danger before the alarm")
+    ap.add_argument("--rearm", type=float, default=1.0, help="seconds without danger before it can fire again")
     args = ap.parse_args()
     with serial.Serial(args.port, args.baud, timeout=0.05) as ser:
         ser.set_buffer_size(rx_size=1 << 20, tx_size=1 << 17)
         time.sleep(0.1)
         if args.mode == "test":
             return run_test(ser, args.vectors, args.data, args.tol)
-        return run_live(ser)
+        alarm = Alarm(args.alarm_wav, args.danger, args.hold, args.rearm) if args.alarm else None
+        return run_live(ser, alarm)
 
 
 if __name__ == "__main__":
