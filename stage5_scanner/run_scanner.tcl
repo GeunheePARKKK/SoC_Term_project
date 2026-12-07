@@ -1,6 +1,6 @@
 # Program PL (only if not configured yet), init PS, run scanner_app.elf on ARM core 0
 #   C:\Xilinx\SDK\2019.1\bin\xsct.bat run_scanner.tcl
-# Then on the PC:  py -3 tools\scanner_term.py --port COMxx
+# Then on the PC (optional, from the repo root):  py -3 stage4_cnn\board\tools\cnn_board.py --port COMxx live --alarm
 set here [file normalize [file dirname [info script]]]
 connect
 puts [jtag targets]
@@ -18,4 +18,4 @@ targets -set -nocase -filter {name =~ "ARM*#0"}
 rst -processor
 dow $here/bitstream/scanner_app.elf
 con
-puts "scanner_app running - UART 460800: py -3 tools/scanner_term.py --port COMxx  (or tools/capture_to_png.py)"
+puts "scanner_app running - UART 460800: py -3 stage4_cnn/board/tools/cnn_board.py --port COMxx live --alarm"

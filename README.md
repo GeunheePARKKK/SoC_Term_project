@@ -19,6 +19,20 @@
 | 5 🔧 | objdet IP(물체 감지 + 위치), TFT 2D 박스, textlcd IP, alert IP 통합 | 물건 올리면 TFT에 박스, LCD 표시 + 경보 (5-B LCD ✅, 노트북 경보음 ✅, 5-A 박스 원인 분석 중) |
 | 6 | 환경 고정 후 재학습, 시연 리허설, 발표 자료 | 연속 시연 성공 |
 
+## 지금 보드에서 쓰는 CNN 모델 (2026-12-07 기준)
+
+| 항목 | 내용 |
+|---|---|
+| 위치 | [`stage4_cnn/train_128/final/`](stage4_cnn/train_128/final/) — 보드용 C 파일은 `sdk/` (`cnn.c`, `cnn.h`, `cnn_weights.h`), 요약은 `MODEL_INFO.txt` |
+| 구조 | 팀원 v3의 128×128 5층 CNN (conv 12/20/28/32/32 + ReLU + maxpool, FC 512→4), 가중치 약 2.6만 개 |
+| 클래스 | `phone`(검은 휴대폰) SAFE, `scissors` **DANGER**, `wallet` SAFE, `empty`(빈 종이) → LCD `READY - NO ITEM` |
+| 데이터 | `stage3_capture/captures_2` 376장 (휴대폰 88, 가위 83, 지갑 111, 빈 종이 94, GitHub 제외) |
+| 학습 | `py -3 stage4_cnn\train_128\train_128.py --final --folders phone scissors wallet empty --geo --bright 0.3 --epochs 40` (사진 전부, 회전·뒤집기·이동 + 밝기 증강) |
+| 성능 | 같은 방법 5폴드 교차 검증 평균 **95.5%**, 보드 vs PC 38/38 일치, 추론 381 ms |
+| 보드에 넣기 | `stage5_scanner\build_sw.tcl` (기본 모델이 `final`, 없으면 빌드 중단) → `run_scanner.tcl` |
+
+만든 과정은 아래 4~5단계의 "최종 CNN을 만든 과정" 참고.
+
 용어 주의
 - **TFT-LCD**: 4.3인치 큰 화면. 카메라 영상이 나오는 곳.
 - **Text LCD**: 16x2 글자 LCD. 추론 결과 글자("SCISSORS 94%")가 나오는 곳.
@@ -514,7 +528,7 @@ A. 가능. 색 히스토그램 + k-NN(또는 작은 MLP)으로 후퇴 가능. ca
 - 3D 박스(깊이까지)는 카메라 한 대로는 불가능에 가까워 하지 않는다.
 
 ### 5-A 진행 상황 (2026-11-23) — 🔧 진행 중
-- 폴더: `stage5_scanner/` (3단계 + objdet IP + TFT 박스 오버레이). 실행: `xsct run_scanner.tcl` → `py -3 tools\scanner_term.py --port COM23`
+- 폴더: `stage5_scanner/` (3단계 + objdet IP + TFT 박스 오버레이). 실행: `xsct run_scanner.tcl` (당시 쓰던 `tools\scanner_term.py`는 지금 보드 프로그램에 objdet 명령이 없어서 12/07 정리 때 삭제)
 - objdet IP 시뮬레이션: 80x80 사각형에 대해 박스 x 96~183, y 56~143 정확히 일치, 빌드/타이밍 OK, BRAM 73.5/140
 - **보드 결과: 박스는 그려지지만 가위가 아니라 화면 전체 테두리에 쳐짐** (거의 모든 블록이 "바뀜"으로 판정)
 - 다음 주 확인할 원인 후보 (순서대로)
