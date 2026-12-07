@@ -74,9 +74,11 @@ static int grow_max = 12;               /* weak blocks join up to 12 blocks (96 
 #define N_BY            34
 #define TFT_GREEN       0x07E0u         /* TFT RGB565 here: R=[4:0] G=[10:5] B=[15:11] */
 #define TFT_RED         0x001Fu
-/* re-learn the background when the CNN says "empty" this many times in a row
- * while the block map still shows changes (shadow / light / paper moved) */
-#define EMPTY_RELEARN_N 4
+/* re-learn the background EVERY time the CNN says "empty" this many times in a row (~1.3 s).
+ * (2026-12-07: re-learning only "when blocks changed" missed one case: the tray was learned darker
+ *  (shadow / dimmer light) than it is now -> paper is brighter (counts 0) and the scissor handles were
+ *  no longer "darker" enough -> 0 strong blocks, no box. Fresh background before every item fixes it.) */
+#define EMPTY_RELEARN_N 3
 
 #define LCD_BASE        0x43C30000u
 #define LCD_REG(n)      (LCD_BASE + 4u * (u32)(n))
@@ -362,7 +364,7 @@ static void od_update(int best)
     if (s_eq(name, "empty")) {
         if (++empty_streak >= EMPTY_RELEARN_N) {
             empty_streak = 0;
-            if (map_strong > 0u || map_weak > 20u) od_learn("empty tray but blocks changed");
+            od_learn("empty tray");
         }
     } else {
         empty_streak = 0;
