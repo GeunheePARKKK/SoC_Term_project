@@ -99,9 +99,9 @@ begin
 
         en <= '0'; tog <= not tog;                    -- hide, then a new box appears at the corner (no glide)
         wait_frame; wait_frame;
-        set_box(380, 470, 180, 268, x"001F", "SCISSORS DANGER");   -- visual top-right (raster bottom)
+        set_box(10, 100, 180, 268, x"001F", "SCISSORS DANGER");   -- visual top-right (raster bottom-left)
         wait_frame; wait_frame;
-        report "corner box shown x0 = " & integer'image(sx0) & " (expect 380: appears without gliding)";
+        report "corner box shown x0 = " & integer'image(sx0) & " (expect 10: appears without gliding)";
         dump("frame_c.txt");
         report "TB DONE";
         std.env.stop;

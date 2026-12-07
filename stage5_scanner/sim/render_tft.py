@@ -1,5 +1,5 @@
 """Turn tb_tft_label.vhd frame dumps (x y rgb565 per line) into PNGs, 2x enlarged.
-The image is flipped upside down, as the TFT panel shows it (raster line 0 = bottom of the glass).
+The image is rotated 180 deg, as the TFT panel shows it (raster (0,0) = bottom-right of the glass).
    py -3 render_tft.py <dir with frame_*.txt> <out dir>
 RGB565 order on this board: R = [4:0], G = [10:5], B = [15:11]."""
 import glob
@@ -18,7 +18,7 @@ for f in sorted(glob.glob(os.path.join(src, 'frame_*.txt'))):
     img[a[:, 1], a[:, 0], 0] = (v & 0x1F) * 255 // 31
     img[a[:, 1], a[:, 0], 1] = ((v >> 5) & 0x3F) * 255 // 63
     img[a[:, 1], a[:, 0], 2] = ((v >> 11) & 0x1F) * 255 // 31
-    img = img[::-1]                                   # as seen on the panel
+    img = img[::-1, ::-1]                             # as seen on the panel (rotated 180 deg)
     name = os.path.join(out, os.path.basename(f).replace('.txt', '.png'))
     Image.fromarray(img).resize((960, 544), Image.NEAREST).save(name)
     print(name)
