@@ -51,6 +51,8 @@
 #define OD_OVR_Y        (OD_BASE + 0x2Cu)
 #define OD_MAPINFO      (OD_BASE + 0x30u)
 #define OD_TEX          (OD_BASE + 0x34u)
+#define OD_LABEL(w)     (OD_BASE + 0x38u + 4u * (u32)(w))   /* v5: 16 ASCII chars on the TFT label band */
+#define BOX_MARGIN      4u              /* px added around the box so it does not hug the item */
 #define OD_MAP(i)       (OD_BASE + 0x400u + 4u * (u32)(i))
 #define OD_LEARN        0x1u            /* CTRL bit0: learn the next frame as background   */
 #define OD_ENABLE       0x2u            /* CTRL bit1: draw the box on the TFT              */
@@ -377,6 +379,25 @@ static void od_learn(const char *why)
     put_s("BG relearn ("); put_s(why); put_s(")\r\n");
 }
 
+/* TFT label band text: "SCISSORS DANGER", "PHONE SAFE", ... (upper case, '_' -> ' ', max 16 chars) */
+static void od_set_label(const char *name)
+{
+    char t[16];
+    const char *lev = level_of(name);
+    int i, n = 0, w;
+    for (i = 0; i < 16; i++) t[i] = 0;
+    for (i = 0; name[i] && n < 16; i++) {
+        char c = name[i];
+        if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+        t[n++] = (c == '_') ? ' ' : c;
+    }
+    if (n + 1 < 16) t[n++] = ' ';
+    for (i = 0; lev[i] && n < 16; i++) t[n++] = lev[i];
+    for (w = 0; w < 4; w++)
+        Xil_Out32(OD_LABEL(w), (u32)(u8)t[4 * w] | ((u32)(u8)t[4 * w + 1] << 8) |
+                               ((u32)(u8)t[4 * w + 2] << 16) | ((u32)(u8)t[4 * w + 3] << 24));
+}
+
 /* read the block map, compute the box, hand it to the TFT overlay */
 static int od_box_found = 0;
 static u32 box_x0, box_x1, box_y0, box_y1;
@@ -385,6 +406,12 @@ static void od_box_update(void)
     u32 x0 = 0, x1 = 0, y0 = 0, y1 = 0;
     if (od_read_map() != 0) return;
     od_box_found = od_find_box(&x0, &x1, &y0, &y1);
+    if (od_box_found) {                                 /* small margin, kept on the 480 x 272 screen */
+        x0 = (x0 >= BOX_MARGIN) ? x0 - BOX_MARGIN : 0u;
+        y0 = (y0 >= BOX_MARGIN) ? y0 - BOX_MARGIN : 0u;
+        x1 = (x1 + BOX_MARGIN <= 479u) ? x1 + BOX_MARGIN : 479u;
+        y1 = (y1 + BOX_MARGIN <= 271u) ? y1 + BOX_MARGIN : 271u;
+    }
     box_x0 = x0; box_x1 = x1; box_y0 = y0; box_y1 = y1;
     if (od_box_found) {
         Xil_Out32(OD_OVR_X, (x1 << 16) | x0);
@@ -432,6 +459,7 @@ static void od_update(int best, int raw, u32 mean)
 {
     const char *name = cnn_class_names[best];
     Xil_Out32(OD_COLOR, s_eq(name, "scissors") ? TFT_RED : TFT_GREEN);
+    od_set_label(name);
     od_weak_fallback = !s_eq(name, "empty");
     if (s_eq(cnn_class_names[raw], "empty")) {          /* re-learn on RAW empties: already a streak */
         empty_mean[empty_streak] = mean;

@@ -242,7 +242,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>a96cc541</spirit:value>
+            <spirit:value>4f53c3bf</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -258,7 +258,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>a96cc541</spirit:value>
+            <spirit:value>4f53c3bf</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -440,6 +440,23 @@
         <spirit:name>box_tog</spirit:name>
         <spirit:wire>
           <spirit:direction>out</spirit:direction>
+          <spirit:wireTypeDefs>
+            <spirit:wireTypeDef>
+              <spirit:typeName>reg</spirit:typeName>
+              <spirit:viewNameRef>xilinx_anylanguagesynthesis</spirit:viewNameRef>
+              <spirit:viewNameRef>xilinx_anylanguagebehavioralsimulation</spirit:viewNameRef>
+            </spirit:wireTypeDef>
+          </spirit:wireTypeDefs>
+        </spirit:wire>
+      </spirit:port>
+      <spirit:port>
+        <spirit:name>box_label</spirit:name>
+        <spirit:wire>
+          <spirit:direction>out</spirit:direction>
+          <spirit:vector>
+            <spirit:left spirit:format="long">127</spirit:left>
+            <spirit:right spirit:format="long">0</spirit:right>
+          </spirit:vector>
           <spirit:wireTypeDefs>
             <spirit:wireTypeDef>
               <spirit:typeName>reg</spirit:typeName>
@@ -831,7 +848,7 @@
       <spirit:file>
         <spirit:name>hdl/objdet_v1_0.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_a96cc541</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_4f53c3bf</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
     <spirit:fileSet>
@@ -890,14 +907,14 @@
       <xilinx:displayName>objdet_v1.0 (background subtraction + bounding box)</xilinx:displayName>
       <xilinx:definitionSource>package_project</xilinx:definitionSource>
       <xilinx:coreRevision>1</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-12-07T06:09:42Z</xilinx:coreCreationDateTime>
+      <xilinx:coreCreationDateTime>2026-12-07T08:04:50Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2019.1</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="6f0949ea"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="871c369d"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="4b35687b"/>
-      <xilinx:checksum xilinx:scope="ports" xilinx:value="efc00f9c"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="8cb15ac7"/>
+      <xilinx:checksum xilinx:scope="ports" xilinx:value="f6326f6b"/>
       <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="5c300de2"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="7c2b2ded"/>
     </xilinx:packagingInfo>

@@ -105,6 +105,7 @@ port(
     box_y1              :   out     std_logic_vector(8 downto 0);
     box_color           :   out     std_logic_vector(15 downto 0);
     box_tog             :   out     std_logic;
+    box_label           :   out     std_logic_vector(127 downto 0);
     lcdclk              :   in      std_logic;
     lcd_resetn          :   in      std_logic;
     lcd_rs              :   out     std_logic;
@@ -143,7 +144,8 @@ port(
     box_y0              :   in      std_logic_vector(8 downto 0);
     box_y1              :   in      std_logic_vector(8 downto 0);
     box_color           :   in      std_logic_vector(15 downto 0);
-    box_tog             :   in      std_logic
+    box_tog             :   in      std_logic;
+    box_label           :   in      std_logic_vector(127 downto 0)
 );
 end component;
 
@@ -154,6 +156,7 @@ signal  s_box_y0        :   std_logic_vector(8 downto 0);
 signal  s_box_y1        :   std_logic_vector(8 downto 0);
 signal  s_box_color     :   std_logic_vector(15 downto 0);
 signal  s_box_tog       :   std_logic;
+signal  s_box_label     :   std_logic_vector(127 downto 0);
 signal  s_cap_we        :   std_logic;
 signal  s_cap_addr      :   std_logic_vector(16 downto 0);
 signal  s_cap_data      :   std_logic_vector(15 downto 0);
@@ -194,6 +197,7 @@ port map(
     box_y1              =>  s_box_y1,
     box_color           =>  s_box_color,
     box_tog             =>  s_box_tog,
+    box_label           =>  s_box_label,
     lcdclk              =>  clk,
     lcd_resetn          =>  PUSH_0,
     lcd_rs              =>  lcd_rs,
@@ -231,7 +235,8 @@ port map(
     box_y0              =>  s_box_y0,
     box_y1              =>  s_box_y1,
     box_color           =>  s_box_color,
-    box_tog             =>  s_box_tog
+    box_tog             =>  s_box_tog,
+    box_label           =>  s_box_label
 );
 
 end architecture;

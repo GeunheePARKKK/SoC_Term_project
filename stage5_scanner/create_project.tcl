@@ -10,7 +10,7 @@ update_ip_catalog
 add_files [list \
     $src/term_top.vhd $src/camera_top.vhd \
     $src/camera_i2c.vhd $src/camera_i2c_command.vhd $src/camera_i2c_rom.vhd \
-    $src/camera_to_RAM.vhd $src/RAM_to_TFTLCD.vhd $src/clk_generator.vhd ]
+    $src/camera_to_RAM.vhd $src/label_font_pkg.vhd $src/RAM_to_TFTLCD.vhd $src/clk_generator.vhd ]
 add_files $src/ip/RAM_camera/RAM_camera.xci
 add_files -fileset constrs_1 $src/top.xdc
 

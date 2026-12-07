@@ -110,7 +110,7 @@ module tb_objdet;
     initial begin
         repeat (20) @(posedge aclk); aresetn = 1;
         repeat (20) @(posedge pclk);
-        axi_read(12'h020); $display("ID = %h (expect 0bde0004)", rd);
+        axi_read(12'h020); $display("ID = %h (expect 0bde0005)", rd);
         axi_read(12'h034); $display("TEX reset = %0d (expect 100)", rd);
 
         axi_write(12'h008, 32'd200);              // THRESH (strong)

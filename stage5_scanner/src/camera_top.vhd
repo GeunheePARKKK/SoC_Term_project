@@ -41,7 +41,8 @@ port(
     box_y0                                          :   in      std_logic_vector(8 downto 0);
     box_y1                                          :   in      std_logic_vector(8 downto 0);
     box_color                                       :   in      std_logic_vector(15 downto 0);
-    box_tog                                         :   in      std_logic
+    box_tog                                         :   in      std_logic;
+    box_label                                       :   in      std_logic_vector(127 downto 0)
 );
 end entity;
 
@@ -127,7 +128,8 @@ port(
     box_y0                                          :   in      std_logic_vector(8 downto 0);
     box_y1                                          :   in      std_logic_vector(8 downto 0);
     box_color                                       :   in      std_logic_vector(15 downto 0);
-    box_tog                                         :   in      std_logic
+    box_tog                                         :   in      std_logic;
+    box_label                                       :   in      std_logic_vector(127 downto 0)
 );
 end component;
 
@@ -272,7 +274,8 @@ port map(
     box_y0                                          =>  box_y0,
     box_y1                                          =>  box_y1,
     box_color                                       =>  box_color,
-    box_tog                                         =>  box_tog
+    box_tog                                         =>  box_tog,
+    box_label                                       =>  box_label
 );
 
 camera_MCLK     <=  clk;

@@ -42,7 +42,9 @@
 //    0x14 BOX_Y   R  : {y1[15:0], y0[15:0]}
 //    0x18 COUNT   R  : changed blocks in the last frame
 //    0x1C COLOR   RW : box color in TFT RGB565 (R=[4:0],G=[10:5],B=[15:11]), reset green 0x07E0
-//    0x20 ID      R  : 0x0BDE0004 (v4)
+//    0x20 ID      R  : 0x0BDE0005 (v5)
+//    0x38..0x44 LABEL RW : 16 ASCII chars shown on a band above the TFT box (byte 0 of 0x38 = first
+//                          char, 0 = end). Latched with the box at frame end -> box_label  [v5]
 //------------------------------------------------------------------------------
 module objdet_v1_0 #(
     parameter integer C_S00_AXI_DATA_WIDTH = 32,
@@ -62,6 +64,7 @@ module objdet_v1_0 #(
     output reg  [8:0]                           box_y1,
     output reg  [15:0]                          box_color,
     output reg                                  box_tog,
+    output reg  [127:0]                         box_label,
 
     // object present (level, pclk domain) - for an interrupt later
     output wire                                 obj_present,
@@ -109,6 +112,7 @@ module objdet_v1_0 #(
     reg [15:0] cfg_color;
     reg  [8:0] cfg_ox0, cfg_ox1, cfg_oy0, cfg_oy1;
     reg [11:0] cfg_tex;
+    reg [127:0] cfg_label;
 
     // status from the pclk domain (quasi-static, double registered)
     reg        st_present, st_bgvalid, st_learning, st_mapbank;
@@ -130,6 +134,7 @@ module objdet_v1_0 #(
             cfg_thresh <= 16'd60; cfg_thresh_lo <= 16'd60; cfg_minblk <= 8'd3; cfg_color <= 16'h07E0;
             cfg_ox0 <= 9'd0; cfg_ox1 <= 9'd0; cfg_oy0 <= 9'd0; cfg_oy1 <= 9'd0;
             cfg_tex <= 12'd100;
+            cfg_label <= 128'd0;
         end else begin
             if (!s00_axi_awready && s00_axi_awvalid && s00_axi_wvalid && !s00_axi_bvalid) begin
                 s00_axi_awready <= 1'b1; s00_axi_wready <= 1'b1; s00_axi_bvalid <= 1'b1;
@@ -148,6 +153,10 @@ module objdet_v1_0 #(
                     10'd10: begin cfg_ox0 <= s00_axi_wdata[8:0]; cfg_ox1 <= s00_axi_wdata[24:16]; end
                     10'd11: begin cfg_oy0 <= s00_axi_wdata[8:0]; cfg_oy1 <= s00_axi_wdata[24:16]; end
                     10'd13: cfg_tex       <= s00_axi_wdata[11:0];
+                    10'd14: cfg_label[31:0]   <= s00_axi_wdata;
+                    10'd15: cfg_label[63:32]  <= s00_axi_wdata;
+                    10'd16: cfg_label[95:64]  <= s00_axi_wdata;
+                    10'd17: cfg_label[127:96] <= s00_axi_wdata;
                     default: ;
                 endcase
             end else begin
@@ -175,12 +184,16 @@ module objdet_v1_0 #(
                     10'd5:  s00_axi_rdata <= {7'd0, st_y1, 7'd0, st_y0};
                     10'd6:  s00_axi_rdata <= {20'd0, st_count};
                     10'd7:  s00_axi_rdata <= {16'd0, cfg_color};
-                    10'd8:  s00_axi_rdata <= 32'h0BDE0004;      // ID: v4 (block map + override + texture + darkening only)
+                    10'd8:  s00_axi_rdata <= 32'h0BDE0005;      // ID: v5 (v4 + box label text)
                     10'd9:  s00_axi_rdata <= {16'd0, cfg_thresh_lo};
                     10'd10: s00_axi_rdata <= {7'd0, cfg_ox1, 7'd0, cfg_ox0};
                     10'd11: s00_axi_rdata <= {7'd0, cfg_oy1, 7'd0, cfg_oy0};
                     10'd12: s00_axi_rdata <= {st_mapframes, 15'd0, st_mapbank};
                     10'd13: s00_axi_rdata <= {20'd0, cfg_tex};
+                    10'd14: s00_axi_rdata <= cfg_label[31:0];
+                    10'd15: s00_axi_rdata <= cfg_label[63:32];
+                    10'd16: s00_axi_rdata <= cfg_label[95:64];
+                    10'd17: s00_axi_rdata <= cfg_label[127:96];
                     default: s00_axi_rdata <= 32'd0;
                 endcase
             end else begin
@@ -209,7 +222,9 @@ module objdet_v1_0 #(
     reg  [1:0] p_ov_m, p_ov;              // {override visible, override}
     reg [35:0] p_obox_m, p_obox;          // {oy1, oy0, ox1, ox0}
     reg [11:0] p_tex_m, p_tex;
+    reg [127:0] p_label_m, p_label;
     always @(posedge pclk) begin
+        p_label_m  <= cfg_label; p_label <= p_label_m;
         p_tex_m    <= cfg_tex; p_tex <= p_tex_m;
         p_thresh_m <= cfg_thresh; p_thresh <= p_thresh_m;
         p_tlo_m    <= cfg_thresh_lo; p_tlo <= p_tlo_m;
@@ -324,7 +339,7 @@ module objdet_v1_0 #(
             minbx <= 6'd63; maxbx <= 6'd0; minby <= 6'd63; maxby <= 6'd0; cnt <= 12'd0;
             present <= 1'b0; frames <= 16'd0; last_cnt <= 12'd0;
             box_en <= 1'b0; box_x0 <= 9'd0; box_x1 <= 9'd0; box_y0 <= 9'd0; box_y1 <= 9'd0;
-            box_color <= 16'h07E0; box_tog <= 1'b0;
+            box_color <= 16'h07E0; box_tog <= 1'b0; box_label <= 128'd0;
             for (i = 0; i < N_BX; i = i + 1) begin
                 acc_r[i] <= 11'd0; acc_g[i] <= 12'd0; acc_b[i] <= 11'd0; acc_q[i] <= 18'd0;
             end
@@ -432,6 +447,7 @@ module objdet_v1_0 #(
                             map_frames <= frames + 16'd1;
                             bank_w     <= ~bank_w;
                             box_color <= p_color;
+                            box_label <= p_label;
                             box_tog   <= ~box_tog;
                             minbx <= 6'd63; maxbx <= 6'd0; minby <= 6'd63; maxby <= 6'd0;
                             cnt   <= 12'd0;

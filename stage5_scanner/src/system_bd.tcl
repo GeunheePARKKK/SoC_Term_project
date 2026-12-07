@@ -59,7 +59,8 @@ create_bd_port -dir O -from 8 -to 0 box_y0
 create_bd_port -dir O -from 8 -to 0 box_y1
 create_bd_port -dir O -from 15 -to 0 box_color
 create_bd_port -dir O box_tog
-foreach p {box_en box_x0 box_x1 box_y0 box_y1 box_color box_tog} {
+create_bd_port -dir O -from 127 -to 0 box_label
+foreach p {box_en box_x0 box_x1 box_y0 box_y1 box_color box_tog box_label} {
     connect_bd_net [get_bd_ports $p] [get_bd_pins objdet_0/$p]
 }
 
