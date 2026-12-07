@@ -3,7 +3,7 @@
  *
  *  Hardware (stage5_scanner bitstream):
  *    capture IP @ 0x43C0_0000 : 128x128 RGB frame, pixel word 0x00RRGGBB
- *    objdet  IP @ 0x43C2_0000 (v3) : background subtraction + block map. The ARM grows strong blocks (>200)
+ *    objdet  IP @ 0x43C2_0000 (v4) : background subtraction (darkening only) + block map. The ARM grows strong blocks (>200)
  *                               through connected texture blocks (up to 12 blocks away) and sets the box,
  *                               box red for scissors / green otherwise, background learned at start-up
  *                               and re-learned when the CNN says "empty" but blocks still changed
@@ -259,11 +259,11 @@ static int od_read_map(void)
 }
 
 /* strong blocks -> groups grown through weak/strong neighbours (8-connected), up to GROW_MAX away.
- * Box = union of the groups that contain at least MIN_STRONG strong blocks. Returns 1 if a box was found. */
+ * Box = the LARGEST group (most strong blocks, at least MIN_STRONG). Returns 1 if a box was found. */
 static int od_find_box(u32 *x0, u32 *x1, u32 *y0, u32 *y1)
 {
     static u8 seen[N_BY][N_BX];
-    int y, x, found = 0;
+    int y, x, found = 0, best_strong = 0;
     int bx0 = N_BX, bx1 = -1, by0 = N_BY, by1 = -1;
     map_strong = map_weak = 0;
     for (y = 0; y < N_BY; y++) for (x = 0; x < N_BX; x++) {
@@ -298,11 +298,13 @@ static int od_find_box(u32 *x0, u32 *x1, u32 *y0, u32 *y1)
             if (cy < gy0) gy0 = cy;
             if (cy > gy1) gy1 = cy;
         }
-        if (gx0 < bx0) bx0 = gx0;
-        if (gx1 > bx1) bx1 = gx1;
-        if (gy0 < by0) by0 = gy0;
-        if (gy1 > by1) by1 = gy1;
-        found = 1;
+        /* keep only the LARGEST group (most strong blocks): a hand, a leftover shadow or noise
+         * somewhere else on the tray must not stretch the box (v2/v3 used the union of all groups) */
+        if (strong > best_strong) {
+            best_strong = strong;
+            bx0 = gx0; bx1 = gx1; by0 = gy0; by1 = gy1;
+            found = 1;
+        }
     }
     if (!found) return 0;
     *x0 = (u32)bx0 * 8u; *x1 = (u32)bx1 * 8u + 7u;

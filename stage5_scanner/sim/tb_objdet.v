@@ -55,7 +55,8 @@ module tb_objdet;
         rd = rdata; @(posedge aclk);
     end endtask
 
-    task send_frame(input obj);
+    // obj: object + thin line + smooth shadow ; shadow_bg: dark patch where the learn-time shadow was
+    task send_frame(input obj, input shadow_bg);
         integer xx, yy, a, sh; reg [4:0] r, b; reg [5:0] g;
     begin
         a = 0;
@@ -64,6 +65,7 @@ module tb_objdet;
                 r = 31 - ((xx + yy) % 2); g = 63 - (xx % 3); b = 30;                        // paper + noise
                 if (obj && xx >= 100 && xx <= 179 && yy >= 60 && yy <= 139) begin r = 4; g = 8; b = 4; end
                 if (obj && xx >= 140 && xx <= 141 && yy >= 140 && yy <= 219) begin r = 20; g = 40; b = 20; end
+                if (shadow_bg && xx >= 300 && xx <= 419 && yy >= 150 && yy <= 239) begin r = r - 9; g = g - 18; b = b - 9; end
                 if (obj && xx >= 180 && xx <= 259 && yy >= 60 && yy <= 139) begin
                     sh = 14 - ((xx - 180) * 14) / 80;                                        // 14 .. 0, smooth
                     r = r - sh / 2; g = g - sh; b = b - sh / 2;
@@ -108,7 +110,7 @@ module tb_objdet;
     initial begin
         repeat (20) @(posedge aclk); aresetn = 1;
         repeat (20) @(posedge pclk);
-        axi_read(12'h020); $display("ID = %h (expect 0bde0003)", rd);
+        axi_read(12'h020); $display("ID = %h (expect 0bde0004)", rd);
         axi_read(12'h034); $display("TEX reset = %0d (expect 100)", rd);
 
         axi_write(12'h008, 32'd200);              // THRESH (strong)
@@ -116,12 +118,14 @@ module tb_objdet;
         axi_write(12'h034, 32'd100);              // TEX
         axi_write(12'h00C, 32'd3);
         axi_write(12'h000, 32'h7);                // learn + enable + auto
-        send_frame(0);
-        send_frame(0);
+        send_frame(0, 1);                        // learned WITH a shadow patch on the tray
+        send_frame(0, 1);
         axi_read(12'h018); $display("COUNT empty = %0d (expect 0)", rd);
         check_map;
 
-        send_frame(1);
+        send_frame(0, 0);                        // shadow gone: that area is now BRIGHTER than the background
+        axi_read(12'h018); $display("COUNT shadow gone = %0d (expect 0: brighter is not an object)", rd);
+        send_frame(1, 0);
         axi_read(12'h018); $display("COUNT object = %0d strong blocks", rd);
         axi_read(12'h010); $display("HW BOX_X = %0d .. %0d (expect 96 .. 183)", rd[15:0], rd[31:16]);
         axi_read(12'h014); $display("HW BOX_Y = %0d .. %0d (expect 56 .. 143)", rd[15:0], rd[31:16]);
@@ -130,7 +134,7 @@ module tb_objdet;
         axi_write(12'h028, {16'd183, 16'd96});
         axi_write(12'h02C, {16'd223, 16'd56});
         axi_write(12'h000, 32'h1E);               // enable + auto + override + visible
-        send_frame(1);
+        send_frame(1, 0);
         $display("override box: en=%b x %0d..%0d y %0d..%0d (expect 1, 96..183, 56..223)",
                  box_en, box_x0, box_x1, box_y0, box_y1);
         $finish;

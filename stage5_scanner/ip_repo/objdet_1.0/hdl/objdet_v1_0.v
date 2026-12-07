@@ -6,7 +6,8 @@
 //    - pixels (480 x 272, RGB565 with R=[4:0], G=[10:5], B=[15:11]) are averaged
 //      into 8 x 8 blocks  ->  60 x 34 = 2040 blocks
 //    - each block average (8-bit R,G,B) is compared with a stored background
-//      block: diff = |dR| + |dG| + |dB|;  diff > THRESH  -> "changed" block
+//      block: diff = darkening = (bgR+bgG+bgB) - (R+G+B), 0 when the block got brighter;
+//      diff > THRESH -> "changed" (strong) block      [v4; v1..v3 used |dR|+|dG|+|dB|]
 //    - bounding box of all changed blocks, and their count
 //    - object present = background valid && count >= MINBLK
 //    - LEARN: the next whole frame is written as the new background
@@ -41,7 +42,7 @@
 //    0x14 BOX_Y   R  : {y1[15:0], y0[15:0]}
 //    0x18 COUNT   R  : changed blocks in the last frame
 //    0x1C COLOR   RW : box color in TFT RGB565 (R=[4:0],G=[10:5],B=[15:11]), reset green 0x07E0
-//    0x20 ID      R  : 0x0BDE0001
+//    0x20 ID      R  : 0x0BDE0004 (v4)
 //------------------------------------------------------------------------------
 module objdet_v1_0 #(
     parameter integer C_S00_AXI_DATA_WIDTH = 32,
@@ -174,7 +175,7 @@ module objdet_v1_0 #(
                     10'd5:  s00_axi_rdata <= {7'd0, st_y1, 7'd0, st_y0};
                     10'd6:  s00_axi_rdata <= {20'd0, st_count};
                     10'd7:  s00_axi_rdata <= {16'd0, cfg_color};
-                    10'd8:  s00_axi_rdata <= 32'h0BDE0003;      // ID: v3 (block map + override + texture)
+                    10'd8:  s00_axi_rdata <= 32'h0BDE0004;      // ID: v4 (block map + override + texture + darkening only)
                     10'd9:  s00_axi_rdata <= {16'd0, cfg_thresh_lo};
                     10'd10: s00_axi_rdata <= {7'd0, cfg_ox1, 7'd0, cfg_ox0};
                     10'd11: s00_axi_rdata <= {7'd0, cfg_oy1, 7'd0, cfg_oy0};
@@ -292,10 +293,12 @@ module objdet_v1_0 #(
     wire [11:0] tex   = (var64[17:16] != 2'b00) ? 12'hFFF : var64[15:4];
     // shadows darken smoothly (no new texture); object edges and thin lines (scissor blades) add texture
     wire        tex_up = bg_valid && !learning && ({1'b0, tex} > {1'b0, bg_t} + {1'b0, p_tex});
-    wire  [7:0] d_r  = (av_r > bg_r) ? (av_r - bg_r) : (bg_r - av_r);
-    wire  [7:0] d_g  = (av_g > bg_g) ? (av_g - bg_g) : (bg_g - av_g);
-    wire  [7:0] d_b  = (av_b > bg_b) ? (av_b - bg_b) : (bg_b - av_b);
-    wire  [9:0] diff = d_r + d_g + d_b;
+    // DARKENING only: objects on the white tray are always darker than the paper. A block that got
+    // brighter (a shadow that was there while learning has gone, lights turned up) is not an object.
+    // (v3 used |difference|: the paper around the object turned "strong" after a shadowed learn)
+    wire  [9:0] bg_sum = {2'b00, bg_r} + {2'b00, bg_g} + {2'b00, bg_b};
+    wire  [9:0] av_sum = {2'b00, av_r} + {2'b00, av_g} + {2'b00, av_b};
+    wire  [9:0] diff   = (bg_sum > av_sum) ? (bg_sum - av_sum) : 10'd0;
     wire        changed = bg_valid && !learning && (diff > p_thresh[9:0]);
     wire        weak    = (bg_valid && !learning && ({6'd0, diff} > p_tlo)) || tex_up;
     wire  [1:0] lvl     = changed ? 2'd2 : weak ? 2'd1 : 2'd0;
