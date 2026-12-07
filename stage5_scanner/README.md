@@ -35,6 +35,8 @@ C:\Xilinx\SDK\2019.1\bin\xsct.bat run_scanner.tcl
 
 - `build_sw.tcl [모델 폴더]`: `sdk/cnn.c`, `cnn.h`, `cnn_weights.h`가 있는 폴더. 인자가 없으면 `stage4_cnn/teammate_v2`
 - `run_scanner.tcl`은 FPGA가 비어 있을 때만 굽는다 (전원 켠 뒤 1번)
+- **`attempting to launch hw_server`에서 몇 분씩 멈추면**: 다른 명령 프롬프트 창에서 `C:\Xilinx\SDK9.1in\hw_server.bat`를 먼저 실행해 두고(창은 닫지 않음) `run_scanner.tcl`을 실행하면 바로 연결된다 (2026-12-07 확인).
+  원인: `xsct`가 실행할 때마다 hw_server를 새로 띄우는데, 전원 재투입 직후나 Vivado 빌드와 동시 실행일 때 hw_server가 케이블 검색에서 헛돌았음 (메모리 526MB, 3121 포트 안 열림). 멈췄으면 Ctrl+C → `taskkill /F /IM hw_server.exe` → JTAG 케이블 다시 꽂기
 - `bitstream/scanner_app.elf`는 현재 **128_five_conv**로 빌드돼 있음 (추론 약 381 ms)
 
 노트북에서 (선택):
