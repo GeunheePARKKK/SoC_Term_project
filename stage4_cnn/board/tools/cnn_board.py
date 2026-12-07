@@ -129,10 +129,25 @@ class Alarm:
                 self.fired = False
 
 
+def forward_keys(ser):
+    """type a board key and press Enter (e.g. b, ], [, ., ,) - sent while live output keeps running"""
+    import threading
+
+    def loop():
+        for text in sys.stdin:
+            for ch in text.strip():
+                ser.write(ch.encode("ascii", "ignore"))
+                time.sleep(0.05)
+
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def run_live(ser, alarm=None):
     ser.reset_input_buffer()
     ser.write(b"l")
     print("live: put an object under the camera (Ctrl+C to stop)")
+    print("      type a board key + Enter to send it: b = relearn background, [ / ] texture -/+, , / . grow -/+")
+    forward_keys(ser)
     try:
         while True:
             line = read_line(ser, 10.0)

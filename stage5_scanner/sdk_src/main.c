@@ -3,8 +3,8 @@
  *
  *  Hardware (stage5_scanner bitstream):
  *    capture IP @ 0x43C0_0000 : 128x128 RGB frame, pixel word 0x00RRGGBB
- *    objdet  IP @ 0x43C2_0000 (v2) : background subtraction + block map. The ARM grows strong blocks (>200)
- *                               through connected weak blocks (>80, up to 16 blocks away) and sets the box,
+ *    objdet  IP @ 0x43C2_0000 (v3) : background subtraction + block map. The ARM grows strong blocks (>200)
+ *                               through connected texture blocks (up to 12 blocks away) and sets the box,
  *                               box red for scissors / green otherwise, background learned at start-up
  *                               and re-learned when the CNN says "empty" but blocks still changed
  *    textlcd IP @ 0x43C3_0000 : 10/19 lab IP, line 1 = reg0..3, line 2 = reg4..7,
@@ -48,6 +48,7 @@
 #define OD_OVR_X        (OD_BASE + 0x28u)
 #define OD_OVR_Y        (OD_BASE + 0x2Cu)
 #define OD_MAPINFO      (OD_BASE + 0x30u)
+#define OD_TEX          (OD_BASE + 0x34u)
 #define OD_MAP(i)       (OD_BASE + 0x400u + 4u * (u32)(i))
 #define OD_LEARN        0x1u            /* CTRL bit0: learn the next frame as background   */
 #define OD_ENABLE       0x2u            /* CTRL bit1: draw the box on the TFT              */
@@ -55,16 +56,20 @@
 #define OD_OVR          0x8u            /* CTRL bit3: box comes from OVR_X/OVR_Y (the ARM) */
 #define OD_OVR_SHOW     0x10u           /* CTRL bit4: override box visible                 */
 
-/* box = strong blocks + weak blocks connected to them (measured on the board 2026-12-07):
- *   one threshold could not work: 200 ignored shadows (shadow diff <= 167) but missed thin metal
- *   scissor blades, 120 caught the blades but also shadows -> box grew and shrank with shadows.
- *   Now: strong > 200 starts an object, weak > 80 joins it only when connected to a strong block,
- *   and at most GROW_MAX blocks (8 px each) away from one. Shadows away from the object are ignored. */
-#define OD_THRESH_DEF   200u            /* strong */
-#define OD_THRESH_LO_DEF 80u            /* weak   */
+/* box = strong blocks + "weak" blocks connected to them (measured on the board 2026-12-07):
+ *   one brightness threshold could not work: 200 ignored shadows (shadow diff <= 167) but missed thin
+ *   metal scissor blades, 120 caught the blades but also shadows.
+ *   v2 (weak = brightness > 80, connected): shadows touching the object still grew the box.
+ *   v3 (now): weak = the block's TEXTURE rose (objdet v3, variance of green). Smooth shadows add no
+ *   texture, object edges and thin blades do. Brightness-weak is switched off (THRESH_LO = 1023).
+ *   Weak blocks join only when connected to a strong block and at most grow_max blocks (8 px) away. */
+#define OD_THRESH_DEF   200u            /* strong: brightness change                       */
+#define OD_THRESH_LO_DEF 1023u          /* brightness-weak off (max diff is 765)            */
+#define OD_TEX_DEF      100u            /* weak: texture rise (keys [ / ] change it by 20)  */
 #define OD_MINBLK_DEF   3u
 #define MIN_STRONG      4               /* a group needs this many strong blocks to count as an object */
-#define GROW_MAX        16              /* weak blocks join up to 16 blocks (128 px) from a strong one */
+static int grow_max = 12;               /* weak blocks join up to 12 blocks (96 px) from a strong one (keys , / .) */
+#define GROW_MAX        grow_max
 #define N_BX            60
 #define N_BY            34
 #define TFT_GREEN       0x07E0u         /* TFT RGB565 here: R=[4:0] G=[10:5] B=[15:11] */
@@ -420,12 +425,14 @@ int main(void)
     /* TFT box: settings, then learn the (empty) tray as background */
     Xil_Out32(OD_THRESH, OD_THRESH_DEF);
     Xil_Out32(OD_THRESH_LO, OD_THRESH_LO_DEF);
+    Xil_Out32(OD_TEX, OD_TEX_DEF);
     Xil_Out32(OD_MINBLK, OD_MINBLK_DEF);
     Xil_Out32(OD_COLOR, TFT_GREEN);
     put_s("\r\n=== STAGE5 SCANNER (CNN -> TEXT LCD + TFT BOX)  UART 460800 ===\r\n");
     od_learn("start-up, keep the tray empty");
     print_status(autorun);
     put_s("keys: a=auto on/off  l=auto on  p=predict once  b=relearn background  c=capture  t=test vector  i=status\r\n");
+    put_s("box:  [ / ] texture threshold -/+20   , / . grow distance -/+2 blocks\r\n");
 
     while (1) {
         if (XUartPs_IsReceiveData(UART_BASE)) {
@@ -439,6 +446,19 @@ int main(void)
             case 'l': case 'L': autorun = 1; put_s("AUTO on\r\n"); break;
             case 'p': case 'P': predict_live(); break;
             case 'b': case 'B': od_learn("key b"); break;
+            case '[': case ']': {
+                u32 t = Xil_In32(OD_TEX);
+                t = (c == ']') ? t + 20u : (t > 20u ? t - 20u : 0u);
+                Xil_Out32(OD_TEX, t);
+                put_s("TEX "); put_dec(t); put_s("  GROW "); put_dec((u32)grow_max); put_s("\r\n");
+                break;
+            }
+            case ',': case '.':
+                grow_max += (c == '.') ? 2 : -2;
+                if (grow_max < 0) grow_max = 0;
+                if (grow_max > 40) grow_max = 40;
+                put_s("TEX "); put_dec(Xil_In32(OD_TEX)); put_s("  GROW "); put_dec((u32)grow_max); put_s("\r\n");
+                break;
             case 'c': case 'C':
                 if (capture_frame() == 0) { read_frame(); send_frame(); }
                 else put_s("ERR timeout (camera not streaming?)\r\n");

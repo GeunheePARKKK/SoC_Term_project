@@ -25,6 +25,10 @@
 //    0x28 OVR_X   RW : {x1[15:0], x0[15:0]}  box from the ARM (pixels)
 //    0x2C OVR_Y   RW : {y1[15:0], y0[15:0]}
 //    0x30 MAPINFO R  : bit0 = bank holding the last COMPLETE frame's block map, [31:16] frame count then
+//    0x34 TEX     RW : texture threshold (reset 100). Block texture = 64 x variance of green / 16.
+//                      A block is also "weak" when its texture rose by more than TEX over the background
+//                      (object edges, thin scissor blades). Smooth shadows add no texture.
+//                      Set THRESH_LO >= 1023 to make "weak" texture-only.
 //    0x400 + 4*i  R  : block map, 256 words = 2 banks x 128 words (bank b: i = b*128 + w).
 //                      Word w holds blocks 16w..16w+15 (block = band*60 + column, 2040 blocks),
 //                      2 bits each (block k at bits 2*(k%16)+1:2*(k%16)):
@@ -103,6 +107,7 @@ module objdet_v1_0 #(
     reg  [7:0] cfg_minblk;
     reg [15:0] cfg_color;
     reg  [8:0] cfg_ox0, cfg_ox1, cfg_oy0, cfg_oy1;
+    reg [11:0] cfg_tex;
 
     // status from the pclk domain (quasi-static, double registered)
     reg        st_present, st_bgvalid, st_learning, st_mapbank;
@@ -123,6 +128,7 @@ module objdet_v1_0 #(
             cfg_enable <= 1'b1; cfg_auto <= 1'b1; cfg_ovr <= 1'b0; cfg_ovr_show <= 1'b0;
             cfg_thresh <= 16'd60; cfg_thresh_lo <= 16'd60; cfg_minblk <= 8'd3; cfg_color <= 16'h07E0;
             cfg_ox0 <= 9'd0; cfg_ox1 <= 9'd0; cfg_oy0 <= 9'd0; cfg_oy1 <= 9'd0;
+            cfg_tex <= 12'd100;
         end else begin
             if (!s00_axi_awready && s00_axi_awvalid && s00_axi_wvalid && !s00_axi_bvalid) begin
                 s00_axi_awready <= 1'b1; s00_axi_wready <= 1'b1; s00_axi_bvalid <= 1'b1;
@@ -140,6 +146,7 @@ module objdet_v1_0 #(
                     10'd9:  cfg_thresh_lo <= s00_axi_wdata[15:0];
                     10'd10: begin cfg_ox0 <= s00_axi_wdata[8:0]; cfg_ox1 <= s00_axi_wdata[24:16]; end
                     10'd11: begin cfg_oy0 <= s00_axi_wdata[8:0]; cfg_oy1 <= s00_axi_wdata[24:16]; end
+                    10'd13: cfg_tex       <= s00_axi_wdata[11:0];
                     default: ;
                 endcase
             end else begin
@@ -167,11 +174,12 @@ module objdet_v1_0 #(
                     10'd5:  s00_axi_rdata <= {7'd0, st_y1, 7'd0, st_y0};
                     10'd6:  s00_axi_rdata <= {20'd0, st_count};
                     10'd7:  s00_axi_rdata <= {16'd0, cfg_color};
-                    10'd8:  s00_axi_rdata <= 32'h0BDE0002;      // ID: v2 (block map + override)
+                    10'd8:  s00_axi_rdata <= 32'h0BDE0003;      // ID: v3 (block map + override + texture)
                     10'd9:  s00_axi_rdata <= {16'd0, cfg_thresh_lo};
                     10'd10: s00_axi_rdata <= {7'd0, cfg_ox1, 7'd0, cfg_ox0};
                     10'd11: s00_axi_rdata <= {7'd0, cfg_oy1, 7'd0, cfg_oy0};
                     10'd12: s00_axi_rdata <= {st_mapframes, 15'd0, st_mapbank};
+                    10'd13: s00_axi_rdata <= {20'd0, cfg_tex};
                     default: s00_axi_rdata <= 32'd0;
                 endcase
             end else begin
@@ -199,7 +207,9 @@ module objdet_v1_0 #(
     reg  [1:0] p_en_m, p_en;              // {auto, enable}
     reg  [1:0] p_ov_m, p_ov;              // {override visible, override}
     reg [35:0] p_obox_m, p_obox;          // {oy1, oy0, ox1, ox0}
+    reg [11:0] p_tex_m, p_tex;
     always @(posedge pclk) begin
+        p_tex_m    <= cfg_tex; p_tex <= p_tex_m;
         p_thresh_m <= cfg_thresh; p_thresh <= p_thresh_m;
         p_tlo_m    <= cfg_thresh_lo; p_tlo <= p_tlo_m;
         p_minblk_m <= cfg_minblk; p_minblk <= p_minblk_m;
@@ -216,10 +226,11 @@ module objdet_v1_0 #(
     always @(posedge pclk) if (map_we) map_mem[map_waddr] <= map_wdata;
 
     // background memory : 2040 x 24 (R8,G8,B8)
-    (* ram_style = "block" *) reg [23:0] bg_mem [0:2047];
+    // background per block: {R8, G8, B8, texture12}
+    (* ram_style = "block" *) reg [35:0] bg_mem [0:2047];
     reg        bg_we;
     reg [10:0] bg_waddr, bg_raddr;
-    reg [23:0] bg_wdata, bg_q;
+    reg [35:0] bg_wdata, bg_q;
     always @(posedge pclk) begin
         if (bg_we) bg_mem[bg_waddr] <= bg_wdata;
         bg_q <= bg_mem[bg_raddr];
@@ -243,6 +254,10 @@ module objdet_v1_0 #(
     reg [10:0] sh_r  [0:N_BX-1];
     reg [11:0] sh_g  [0:N_BX-1];
     reg [10:0] sh_b  [0:N_BX-1];
+    // texture: sum of green^2 per block (64 x 63^2 = 254016 -> 18 bits)
+    reg [17:0] acc_q [0:N_BX-1];
+    reg [17:0] sh_q  [0:N_BX-1];
+    wire [11:0] pg_sq = pg * pg;
 
     reg        band_end;
     reg  [5:0] band_y;                     // band (block row) that just ended
@@ -267,15 +282,22 @@ module objdet_v1_0 #(
     wire  [7:0] av_r = sh_r[pi][10:3];     // sum/8  : 0..248  (5-bit value * 8)
     wire  [7:0] av_g = sh_g[pi][11:4];     // sum/16 : 0..252  (6-bit value * 4)
     wire  [7:0] av_b = sh_b[pi][10:3];
-    wire  [7:0] bg_r = bg_q[23:16];
-    wire  [7:0] bg_g = bg_q[15:8];
-    wire  [7:0] bg_b = bg_q[7:0];
+    wire  [7:0] bg_r = bg_q[35:28];
+    wire  [7:0] bg_g = bg_q[27:20];
+    wire  [7:0] bg_b = bg_q[19:12];
+    wire [11:0] bg_t = bg_q[11:0];
+    // texture = 64 x variance of green in the block = sum(g^2) - sum(g)^2/64, kept as /16 (12 bits)
+    wire [23:0] sg_sq = sh_g[pi] * sh_g[pi];
+    wire [17:0] var64 = sh_q[pi] - sg_sq[23:6];
+    wire [11:0] tex   = (var64[17:16] != 2'b00) ? 12'hFFF : var64[15:4];
+    // shadows darken smoothly (no new texture); object edges and thin lines (scissor blades) add texture
+    wire        tex_up = bg_valid && !learning && ({1'b0, tex} > {1'b0, bg_t} + {1'b0, p_tex});
     wire  [7:0] d_r  = (av_r > bg_r) ? (av_r - bg_r) : (bg_r - av_r);
     wire  [7:0] d_g  = (av_g > bg_g) ? (av_g - bg_g) : (bg_g - av_g);
     wire  [7:0] d_b  = (av_b > bg_b) ? (av_b - bg_b) : (bg_b - av_b);
     wire  [9:0] diff = d_r + d_g + d_b;
     wire        changed = bg_valid && !learning && (diff > p_thresh[9:0]);
-    wire        weak    = bg_valid && !learning && (diff > p_tlo[9:0]);
+    wire        weak    = (bg_valid && !learning && ({6'd0, diff} > p_tlo)) || tex_up;
     wire  [1:0] lvl     = changed ? 2'd2 : weak ? 2'd1 : 2'd0;
 
     // block map state
@@ -301,7 +323,7 @@ module objdet_v1_0 #(
             box_en <= 1'b0; box_x0 <= 9'd0; box_x1 <= 9'd0; box_y0 <= 9'd0; box_y1 <= 9'd0;
             box_color <= 16'h07E0; box_tog <= 1'b0;
             for (i = 0; i < N_BX; i = i + 1) begin
-                acc_r[i] <= 11'd0; acc_g[i] <= 12'd0; acc_b[i] <= 11'd0;
+                acc_r[i] <= 11'd0; acc_g[i] <= 12'd0; acc_b[i] <= 11'd0; acc_q[i] <= 18'd0;
             end
         end else begin
             if (learn_pulse) learn_pending <= 1'b1;
@@ -315,14 +337,15 @@ module objdet_v1_0 #(
                         learn_pending <= 1'b0;
                     end
                     for (i = 0; i < N_BX; i = i + 1) begin
-                        acc_r[i] <= 11'd0; acc_g[i] <= 12'd0; acc_b[i] <= 11'd0;
+                        acc_r[i] <= 11'd0; acc_g[i] <= 12'd0; acc_b[i] <= 11'd0; acc_q[i] <= 18'd0;
                     end
-                    acc_r[0] <= pr; acc_g[0] <= pg; acc_b[0] <= pb;
+                    acc_r[0] <= pr; acc_g[0] <= pg; acc_b[0] <= pb; acc_q[0] <= {6'd0, pg_sq};
                     x <= 9'd1; y <= 9'd0;
                 end else if (y < 9'd272) begin
                     acc_r[bx] <= acc_r[bx] + pr;
                     acc_g[bx] <= acc_g[bx] + pg;
                     acc_b[bx] <= acc_b[bx] + pb;
+                    acc_q[bx] <= acc_q[bx] + {6'd0, pg_sq};
                     if (x == LINE_W - 1) begin
                         x <= 9'd0;
                         y <= y + 9'd1;
@@ -340,8 +363,8 @@ module objdet_v1_0 #(
             if (band_end && !pix_we && pst == 2'd0) begin
                 band_end <= 1'b0;
                 for (i = 0; i < N_BX; i = i + 1) begin
-                    sh_r[i] <= acc_r[i]; sh_g[i] <= acc_g[i]; sh_b[i] <= acc_b[i];
-                    acc_r[i] <= 11'd0;   acc_g[i] <= 12'd0;   acc_b[i] <= 11'd0;
+                    sh_r[i] <= acc_r[i]; sh_g[i] <= acc_g[i]; sh_b[i] <= acc_b[i]; sh_q[i] <= acc_q[i];
+                    acc_r[i] <= 11'd0;   acc_g[i] <= 12'd0;   acc_b[i] <= 11'd0;   acc_q[i] <= 18'd0;
                 end
                 pband      <= band_y;
                 pband_base <= {band_y, 6'd0} - {band_y, 2'd0};   // band * 60
@@ -366,7 +389,7 @@ module objdet_v1_0 #(
                     if (learning) begin
                         bg_we    <= 1'b1;
                         bg_waddr <= pband_base + pi;
-                        bg_wdata <= {av_r, av_g, av_b};
+                        bg_wdata <= {av_r, av_g, av_b, tex};
                     end else if (changed) begin
                         cnt <= cnt + 12'd1;
                         if (pi    < minbx) minbx <= pi;
