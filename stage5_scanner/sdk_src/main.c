@@ -16,7 +16,8 @@
  *    LCD line 2 : "score 4.93  16ms"
  *    class "empty" (nothing on the tray) : "AI SCANNER" / "READY - NO ITEM"
  *  UART1 460800 bps prints the same result line as stage 4 (tools/cnn_board.py still works):
- *    PRED <name> <k>  logits ...  cap_us .. ds_us .. cnn_us ..
+ *    PRED <name> <k>  logits ...  cap_us .. ds_us .. cnn_us ..  box .. strong .. weak ..  raw <name>
+ *    (<name> = majority of the last 3 predictions, raw = this frame alone; logits are this frame's)
  *  Keys: a = auto on/off, l = auto on, p = one prediction, c = capture frame, t = test vector, i = status
  */
 #include "xparameters.h"
@@ -233,6 +234,28 @@ static int argmax(void)
     return best;
 }
 
+/* majority vote over the last VOTE_N raw CNN results (2026-12-07): one odd frame (hand, motion blur,
+ * reflection) no longer flips the LCD / box colour / alarm. A class is shown once it has VOTE_NEED of
+ * the last VOTE_N votes; with no majority the shown result stays as it was.
+ * ~0.45 s per prediction -> a new item is shown after 2 predictions (~0.9 s) */
+#define VOTE_N    3
+#define VOTE_NEED 2
+static int vote_hist[VOTE_N] = { -1, -1, -1 };
+static int vote_pos = 0, shown = -1;
+
+static int vote(int raw)
+{
+    int k, i, n;
+    vote_hist[vote_pos] = raw;
+    vote_pos = (vote_pos + 1) % VOTE_N;
+    for (k = 0; k < CNN_CLASSES; k++) {
+        for (n = 0, i = 0; i < VOTE_N; i++) n += (vote_hist[i] == k);
+        if (n >= VOTE_NEED) { shown = k; break; }
+    }
+    if (shown < 0) shown = raw;          /* very first prediction */
+    return shown;
+}
+
 static int empty_streak = 0;
 static u32 od_ctrl = OD_ENABLE | OD_AUTO | OD_OVR;      /* box from the ARM, hidden until found */
 
@@ -357,11 +380,11 @@ static void od_dump_map(void)
 }
 
 /* box colour follows the CNN result; background re-learn on a stable "empty" */
-static void od_update(int best)
+static void od_update(int best, int raw)
 {
     const char *name = cnn_class_names[best];
     Xil_Out32(OD_COLOR, s_eq(name, "scissors") ? TFT_RED : TFT_GREEN);
-    if (s_eq(name, "empty")) {
+    if (s_eq(cnn_class_names[raw], "empty")) {          /* re-learn on RAW empties: already a streak */
         if (++empty_streak >= EMPTY_RELEARN_N) {
             empty_streak = 0;
             od_learn("empty tray");
@@ -375,7 +398,7 @@ static void predict_live(void)
 {
     XTime t0;
     u32 cap_us, ds_us, cnn_us;
-    int k, best;
+    int k, best, raw;
 
     od_box_update();                        /* box twice per loop: before and after the CNN */
     XTime_GetTime(&t0);
@@ -389,10 +412,11 @@ static void predict_live(void)
     cnn_predict(rgb32, &work, logits);
     cnn_us = us_since(t0);
 
-    best = argmax();
+    raw  = argmax();
+    best = vote(raw);                       /* shown result = majority of the last 3 */
     lcd_show_result(best, ds_us + cnn_us);
     od_box_update();
-    od_update(best);
+    od_update(best, raw);
 
     put_s("PRED "); put_s(cnn_class_names[best]); put_c(' '); put_dec((u32)best);
     put_s("  logits");
@@ -407,6 +431,7 @@ static void predict_live(void)
     }
     put_s(" strong ");  put_dec(map_strong);
     put_s(" weak ");    put_dec(map_weak);
+    put_s("  raw ");    put_s(cnn_class_names[raw]);    /* this frame's own result (before the vote) */
     put_s("\r\n");
 }
 

@@ -1,4 +1,4 @@
-scanner_app.elf built 2026-12-07 16:40 from C:/workspace_SoC/SoC_Term_project/stage4_cnn/train_128/final
+scanner_app.elf built 2026-12-07 16:47 from C:/workspace_SoC/SoC_Term_project/stage4_cnn/train_128/final
 FINAL board model  2026-12-01 00:48
 classes : phone, scissors, wallet, empty
 photos  : phone 88, scissors 83, wallet 111, empty 94  (total 376, data captures_2)
