@@ -318,11 +318,13 @@ static void od_learn(const char *why)
 
 /* read the block map, compute the box, hand it to the TFT overlay */
 static int od_box_found = 0;
+static u32 box_x0, box_x1, box_y0, box_y1;
 static void od_box_update(void)
 {
-    u32 x0, x1, y0, y1;
+    u32 x0 = 0, x1 = 0, y0 = 0, y1 = 0;
     if (od_read_map() != 0) return;
     od_box_found = od_find_box(&x0, &x1, &y0, &y1);
+    box_x0 = x0; box_x1 = x1; box_y0 = y0; box_y1 = y1;
     if (od_box_found) {
         Xil_Out32(OD_OVR_X, (x1 << 16) | x0);
         Xil_Out32(OD_OVR_Y, (y1 << 16) | y0);
@@ -331,6 +333,23 @@ static void od_box_update(void)
         od_ctrl &= ~OD_OVR_SHOW;
     }
     Xil_Out32(OD_CTRL, od_ctrl);
+}
+
+/* 'm': the block map used for the current box, as text (for stage5_scanner/test/box_view.py)
+ *   MAP 60 34 / 34 rows of '.' (none) 'w' (weak: texture) 'S' (strong) / BOX found x0 x1 y0 y1 / END MAP */
+static void od_dump_map(void)
+{
+    int y, x;
+    put_s("MAP 60 34\r\n");
+    for (y = 0; y < N_BY; y++) {
+        for (x = 0; x < N_BX; x++) put_c(lvl[y][x] == 2 ? 'S' : lvl[y][x] == 1 ? 'w' : '.');
+        put_s("\r\n");
+    }
+    put_s("BOX "); put_dec((u32)od_box_found);
+    put_c(' '); put_dec(box_x0); put_c(' '); put_dec(box_x1);
+    put_c(' '); put_dec(box_y0); put_c(' '); put_dec(box_y1);
+    put_s(" TEX "); put_dec(Xil_In32(OD_TEX)); put_s(" GROW "); put_dec((u32)grow_max);
+    put_s("\r\nEND MAP\r\n");
 }
 
 /* box colour follows the CNN result; background re-learn on a stable "empty" */
@@ -378,6 +397,10 @@ static void predict_live(void)
     put_s(" ds_us ");   put_dec(ds_us);
     put_s(" cnn_us ");  put_dec(cnn_us);
     put_s("  box ");    put_c(od_box_found ? '1' : '0');
+    if (od_box_found) {
+        put_s(" x "); put_dec(box_x0); put_s(".."); put_dec(box_x1);
+        put_s(" y "); put_dec(box_y0); put_s(".."); put_dec(box_y1);
+    }
     put_s(" strong ");  put_dec(map_strong);
     put_s(" weak ");    put_dec(map_weak);
     put_s("\r\n");
@@ -465,6 +488,7 @@ int main(void)
                 break;
             case 't': case 'T': test_vector(); break;
             case 'i': case 'I': print_status(autorun); break;
+            case 'm': case 'M': od_box_update(); od_dump_map(); break;
             default: break;
             }
         }
