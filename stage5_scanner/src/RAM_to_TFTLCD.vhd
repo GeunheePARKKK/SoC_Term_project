@@ -48,7 +48,7 @@ architecture ar_RAM_to_TFTLCD of RAM_to_TFTLCD is
     -- stage 5: box overlay
     --   target box  = latest box from objdet
     --   shown box   = moves a quarter of the way to the target every TFT frame (smooth motion)  [label v5]
-    --   label band  = box colour band above the box, text 2x (16 x 16 px per char), 8x8 font from ch14
+    --   label band  = box colour band visually above the box (panel is upside down), text 2x (16 x 16 px per char), 8x8 font from ch14
     signal  sig_tog_sync                            :           std_logic_vector(2 downto 0) := (others => '0');
     signal  sig_tg_en                               :           std_logic := '0';
     signal  sig_tg_x0, sig_tg_x1                    :           integer range 0 to 511 := 0;
@@ -120,8 +120,10 @@ begin
             sig_bx_en <= sig_tg_en;
 
             lw := sig_lb_n * 16 + 4;
-            if(sig_bx_y0 >= LB_H)then ly := sig_bx_y0 - LB_H;      -- above the box
-            else                       ly := sig_bx_y0;             -- box at the top edge: inside it
+            -- the TFT panel shows the frame UPSIDE DOWN (raster line 0 is at the bottom of the glass),
+            -- so "visually above the box" = raster lines after y1, and the glyph rows are drawn reversed
+            if(sig_bx_y1 + LB_H <= 271)then ly := sig_bx_y1 + 1;          -- visually above the box
+            else                             ly := sig_bx_y1 + 1 - LB_H;    -- box at the visual top: inside it
             end if;
             if(sig_bx_x0 + lw > 480)then lx := 480 - lw;           -- keep the band on the screen
             else                          lx := sig_bx_x0;
@@ -153,7 +155,7 @@ begin
             sig_py >= sig_lb_y0 and sig_py < sig_lb_y0 + LB_H )then
             sig_on_label <= '1';
             tx := sig_px - sig_lb_x0 - 2;
-            ty := sig_py - sig_lb_y0 - 2;
+            ty := (sig_lb_y0 + LB_H - 1 - sig_py) - 2;      -- flipped: upright on the upside-down panel
             if(tx >= 0 and tx < sig_lb_n * 16 and ty >= 0 and ty < 16)then
                 ci  := tx / 16;
                 col := (tx / 2) mod 8;
