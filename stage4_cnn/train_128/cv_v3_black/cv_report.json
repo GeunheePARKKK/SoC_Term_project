@@ -1,0 +1,265 @@
+{
+ "cv": 5,
+ "model": "128_five_conv",
+ "geo": true,
+ "bright": 0.3,
+ "shift": 12,
+ "epochs": 50,
+ "classes": [
+  "phone",
+  "scissors",
+  "wallet",
+  "empty"
+ ],
+ "fold_accuracy": [
+  0.9555555555555556,
+  0.9876543209876543,
+  0.9375,
+  0.9295774647887324,
+  0.9629629629629629
+ ],
+ "mean_accuracy": 0.9546500608589812,
+ "confusion_sum": [
+  [
+   80,
+   1,
+   7,
+   0
+  ],
+  [
+   0,
+   79,
+   3,
+   1
+  ],
+  [
+   5,
+   0,
+   106,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   94
+  ]
+ ],
+ "live_ok": 20,
+ "live_n": 20,
+ "folds": [
+  {
+   "fold": 1,
+   "epoch": 29,
+   "test": {
+    "correct": 86,
+    "n": 90,
+    "macro_recall": 0.949999988079071,
+    "confusion": [
+     [
+      17,
+      0,
+      3,
+      0
+     ],
+     [
+      0,
+      19,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      30,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0004.png",
+    "captures_2/phone/phone_0005.png",
+    "captures_2/phone/phone_0006.png",
+    "captures_2/scissors/scissors_0000.png"
+   ]
+  },
+  {
+   "fold": 2,
+   "epoch": 37,
+   "test": {
+    "correct": 80,
+    "n": 81,
+    "macro_recall": 0.987500011920929,
+    "confusion": [
+     [
+      20,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      19,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      21,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/scissors/scissors_0020.png"
+   ]
+  },
+  {
+   "fold": 3,
+   "epoch": 19,
+   "test": {
+    "correct": 75,
+    "n": 80,
+    "macro_recall": 0.9375,
+    "confusion": [
+     [
+      17,
+      1,
+      2,
+      0
+     ],
+     [
+      0,
+      18,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0036.png",
+    "captures_2/phone/phone_0037.png",
+    "captures_2/phone/phone_0135.png",
+    "captures_2/scissors/scissors_0024.png",
+    "captures_2/scissors/scissors_0096.png"
+   ]
+  },
+  {
+   "fold": 4,
+   "epoch": 40,
+   "test": {
+    "correct": 66,
+    "n": 71,
+    "macro_recall": 0.9375,
+    "confusion": [
+     [
+      18,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      13,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      15,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/wallet/wallet_0064.png",
+    "captures_2/wallet/wallet_0065.png",
+    "captures_2/wallet/wallet_0067.png",
+    "captures_2/wallet/wallet_0068.png",
+    "captures_2/wallet/wallet_0069.png"
+   ]
+  },
+  {
+   "fold": 5,
+   "epoch": 40,
+   "test": {
+    "correct": 52,
+    "n": 54,
+    "macro_recall": 0.949999988079071,
+    "confusion": [
+     [
+      8,
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      10,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      14
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0100.png",
+    "captures_2/phone/phone_0102.png"
+   ]
+  }
+ ],
+ "train_seconds": 125
+}

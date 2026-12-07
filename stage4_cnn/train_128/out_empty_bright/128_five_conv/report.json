@@ -1,0 +1,230 @@
+{
+ "classes": [
+  "phone",
+  "scissors",
+  "wallet",
+  "empty"
+ ],
+ "folders": [
+  "phone",
+  "scissors",
+  "wallet",
+  "empty"
+ ],
+ "data": "C:\\workspace_SoC\\SoC_Term_project\\stage3_capture\\captures_2",
+ "cap": 100,
+ "bright": 0.3,
+ "extra_check": [
+  {
+   "file": "phone/live_phone_0.png",
+   "truth": "phone",
+   "pred": "wallet",
+   "logits": [
+    5.9,
+    4.85,
+    6.77,
+    -15.6
+   ]
+  },
+  {
+   "file": "phone/live_phone_1.png",
+   "truth": "phone",
+   "pred": "wallet",
+   "logits": [
+    5.37,
+    5.36,
+    6.62,
+    -15.66
+   ]
+  },
+  {
+   "file": "phone/live_phone_2.png",
+   "truth": "phone",
+   "pred": "wallet",
+   "logits": [
+    5.35,
+    5.1,
+    6.5,
+    -15.21
+   ]
+  },
+  {
+   "file": "phone/live_phone_3.png",
+   "truth": "phone",
+   "pred": "wallet",
+   "logits": [
+    5.45,
+    4.94,
+    6.79,
+    -15.4
+   ]
+  }
+ ],
+ "input_size": 128,
+ "channels": [
+  12,
+  20,
+  28,
+  32,
+  32
+ ],
+ "gap": false,
+ "parameters": 26980,
+ "counts": {
+  "train": [
+   40,
+   43,
+   60,
+   54
+  ],
+  "val": [
+   20,
+   20,
+   20,
+   20
+  ],
+  "test": [
+   11,
+   20,
+   20,
+   20
+  ]
+ },
+ "runs": [
+  {
+   "seed": 42,
+   "epoch": 21,
+   "validation": {
+    "correct": 70,
+    "n": 80,
+    "macro_recall": 0.875,
+    "confusion": [
+     [
+      19,
+      1,
+      0,
+      0
+     ],
+     [
+      5,
+      13,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      1,
+      1,
+      0,
+      18
+     ]
+    ]
+   }
+  },
+  {
+   "seed": 123,
+   "epoch": 14,
+   "validation": {
+    "correct": 72,
+    "n": 80,
+    "macro_recall": 0.9000000357627869,
+    "confusion": [
+     [
+      19,
+      1,
+      0,
+      0
+     ],
+     [
+      4,
+      14,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      1,
+      0,
+      19
+     ]
+    ]
+   }
+  }
+ ],
+ "selected_seed": 123,
+ "selected_epoch": 14,
+ "validation": {
+  "correct": 72,
+  "n": 80,
+  "macro_recall": 0.9000000357627869,
+  "confusion": [
+   [
+    19,
+    1,
+    0,
+    0
+   ],
+   [
+    4,
+    14,
+    2,
+    0
+   ],
+   [
+    0,
+    0,
+    20,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    19
+   ]
+  ]
+ },
+ "test": {
+  "correct": 69,
+  "n": 71,
+  "macro_recall": 0.9750000238418579,
+  "confusion": [
+   [
+    11,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    20,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    20
+   ]
+  ]
+ },
+ "train_seconds": 35
+}

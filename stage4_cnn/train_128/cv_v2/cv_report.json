@@ -1,0 +1,321 @@
+{
+ "cv": 5,
+ "model": "128_five_conv",
+ "geo": false,
+ "bright": 0.3,
+ "shift": 0,
+ "epochs": 50,
+ "classes": [
+  "phone",
+  "scissors",
+  "wallet",
+  "empty"
+ ],
+ "fold_accuracy": [
+  0.78,
+  0.9156626506024096,
+  0.85,
+  0.8082191780821918,
+  0.71875
+ ],
+ "mean_accuracy": 0.8145263657369203,
+ "confusion_sum": [
+  [
+   72,
+   8,
+   18,
+   14
+  ],
+  [
+   12,
+   59,
+   10,
+   2
+  ],
+  [
+   7,
+   0,
+   104,
+   0
+  ],
+  [
+   0,
+   1,
+   1,
+   92
+  ]
+ ],
+ "live_ok": 20,
+ "live_n": 20,
+ "folds": [
+  {
+   "fold": 1,
+   "epoch": 9,
+   "test": {
+    "correct": 78,
+    "n": 100,
+    "macro_recall": 0.7708333730697632,
+    "confusion": [
+     [
+      20,
+      3,
+      2,
+      5
+     ],
+     [
+      1,
+      10,
+      7,
+      2
+     ],
+     [
+      1,
+      0,
+      29,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      19
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0069.png",
+    "captures_2/phone/phone_0070.png",
+    "captures_2/phone/phone_0071.png",
+    "captures_2/phone/phone_0072.png",
+    "captures_2/phone/phone_0074.png",
+    "captures_2/phone/phone_0077.png",
+    "captures_2/phone/phone_0078.png",
+    "captures_2/phone/phone_0081.png",
+    "captures_2/phone/phone_0082.png",
+    "captures_2/phone/phone_0084.png",
+    "captures_2/scissors/scissors_0000.png",
+    "captures_2/scissors/scissors_0002.png",
+    "captures_2/scissors/scissors_0003.png",
+    "captures_2/scissors/scissors_0004.png",
+    "captures_2/scissors/scissors_0005.png",
+    "captures_2/scissors/scissors_0006.png",
+    "captures_2/scissors/scissors_0007.png",
+    "captures_2/scissors/scissors_0008.png",
+    "captures_2/scissors/scissors_0063.png",
+    "captures_2/scissors/scissors_0064.png",
+    "captures_2/wallet/wallet_0007.png",
+    "captures_2/empty/empty_0051.png"
+   ]
+  },
+  {
+   "fold": 2,
+   "epoch": 19,
+   "test": {
+    "correct": 76,
+    "n": 83,
+    "macro_recall": 0.9159091114997864,
+    "confusion": [
+     [
+      19,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      16,
+      3,
+      0
+     ],
+     [
+      0,
+      0,
+      21,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0092.png",
+    "captures_2/phone/phone_0094.png",
+    "captures_2/phone/phone_0100.png",
+    "captures_2/scissors/scissors_0017.png",
+    "captures_2/scissors/scissors_0018.png",
+    "captures_2/scissors/scissors_0020.png",
+    "captures_2/scissors/scissors_0021.png"
+   ]
+  },
+  {
+   "fold": 3,
+   "epoch": 32,
+   "test": {
+    "correct": 68,
+    "n": 80,
+    "macro_recall": 0.8500000238418579,
+    "confusion": [
+     [
+      8,
+      2,
+      10,
+      0
+     ],
+     [
+      0,
+      20,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0029.png",
+    "captures_2/phone/phone_0030.png",
+    "captures_2/phone/phone_0101.png",
+    "captures_2/phone/phone_0102.png",
+    "captures_2/phone/phone_0103.png",
+    "captures_2/phone/phone_0104.png",
+    "captures_2/phone/phone_0105.png",
+    "captures_2/phone/phone_0106.png",
+    "captures_2/phone/phone_0108.png",
+    "captures_2/phone/phone_0109.png",
+    "captures_2/phone/phone_0110.png",
+    "captures_2/phone/phone_0111.png"
+   ]
+  },
+  {
+   "fold": 4,
+   "epoch": 26,
+   "test": {
+    "correct": 59,
+    "n": 73,
+    "macro_recall": 0.7846153974533081,
+    "confusion": [
+     [
+      15,
+      0,
+      5,
+      0
+     ],
+     [
+      6,
+      7,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      17,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0044.png",
+    "captures_2/phone/phone_0046.png",
+    "captures_2/phone/phone_0048.png",
+    "captures_2/phone/phone_0049.png",
+    "captures_2/phone/phone_0125.png",
+    "captures_2/scissors/scissors_0038.png",
+    "captures_2/scissors/scissors_0039.png",
+    "captures_2/scissors/scissors_0040.png",
+    "captures_2/scissors/scissors_0041.png",
+    "captures_2/scissors/scissors_0044.png",
+    "captures_2/scissors/scissors_0048.png",
+    "captures_2/wallet/wallet_0067.png",
+    "captures_2/wallet/wallet_0068.png",
+    "captures_2/wallet/wallet_0069.png"
+   ]
+  },
+  {
+   "fold": 5,
+   "epoch": 19,
+   "test": {
+    "correct": 46,
+    "n": 64,
+    "macro_recall": 0.7196428775787354,
+    "confusion": [
+     [
+      10,
+      2,
+      0,
+      8
+     ],
+     [
+      4,
+      6,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      17,
+      0
+     ],
+     [
+      0,
+      1,
+      0,
+      13
+     ]
+    ]
+   },
+   "live_ok": 4,
+   "live_n": 4,
+   "wrong": [
+    "captures_2/phone/phone_0052.png",
+    "captures_2/phone/phone_0056.png",
+    "captures_2/phone/phone_0057.png",
+    "captures_2/phone/phone_0058.png",
+    "captures_2/phone/phone_0059.png",
+    "captures_2/phone/phone_0060.png",
+    "captures_2/phone/phone_0063.png",
+    "captures_2/phone/phone_0064.png",
+    "captures_2/phone/phone_0065.png",
+    "captures_2/phone/phone_0068.png",
+    "captures_2/scissors/scissors_0054.png",
+    "captures_2/scissors/scissors_0055.png",
+    "captures_2/scissors/scissors_0056.png",
+    "captures_2/scissors/scissors_0057.png",
+    "captures_2/wallet/wallet_0081.png",
+    "captures_2/wallet/wallet_0166.png",
+    "captures_2/wallet/wallet_0167.png",
+    "captures_2/empty/empty_0041.png"
+   ]
+  }
+ ],
+ "train_seconds": 160
+}

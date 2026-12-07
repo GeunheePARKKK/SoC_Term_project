@@ -1,0 +1,230 @@
+{
+ "classes": [
+  "phone",
+  "scissors",
+  "wallet",
+  "empty"
+ ],
+ "folders": [
+  "phone",
+  "scissors",
+  "wallet",
+  "empty"
+ ],
+ "data": "C:\\workspace_SoC\\SoC_Term_project\\stage3_capture\\captures_2",
+ "cap": 0,
+ "bright": 0.3,
+ "extra_check": [
+  {
+   "file": "phone/live_phone_0.png",
+   "truth": "phone",
+   "pred": "phone",
+   "logits": [
+    9.95,
+    2.33,
+    6.7,
+    -26.54
+   ]
+  },
+  {
+   "file": "phone/live_phone_1.png",
+   "truth": "phone",
+   "pred": "phone",
+   "logits": [
+    9.76,
+    2.95,
+    6.55,
+    -26.83
+   ]
+  },
+  {
+   "file": "phone/live_phone_2.png",
+   "truth": "phone",
+   "pred": "phone",
+   "logits": [
+    9.7,
+    2.94,
+    6.51,
+    -26.63
+   ]
+  },
+  {
+   "file": "phone/live_phone_3.png",
+   "truth": "phone",
+   "pred": "phone",
+   "logits": [
+    9.92,
+    3.16,
+    6.4,
+    -27.0
+   ]
+  }
+ ],
+ "input_size": 128,
+ "channels": [
+  12,
+  20,
+  28,
+  32,
+  32
+ ],
+ "gap": false,
+ "parameters": 26980,
+ "counts": {
+  "train": [
+   72,
+   43,
+   71,
+   54
+  ],
+  "val": [
+   20,
+   20,
+   20,
+   20
+  ],
+  "test": [
+   20,
+   20,
+   20,
+   20
+  ]
+ },
+ "runs": [
+  {
+   "seed": 42,
+   "epoch": 17,
+   "validation": {
+    "correct": 70,
+    "n": 80,
+    "macro_recall": 0.875,
+    "confusion": [
+     [
+      17,
+      2,
+      0,
+      1
+     ],
+     [
+      2,
+      13,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      20
+     ]
+    ]
+   }
+  },
+  {
+   "seed": 123,
+   "epoch": 22,
+   "validation": {
+    "correct": 73,
+    "n": 80,
+    "macro_recall": 0.9125000238418579,
+    "confusion": [
+     [
+      20,
+      0,
+      0,
+      0
+     ],
+     [
+      3,
+      14,
+      3,
+      0
+     ],
+     [
+      0,
+      0,
+      20,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      19
+     ]
+    ]
+   }
+  }
+ ],
+ "selected_seed": 123,
+ "selected_epoch": 22,
+ "validation": {
+  "correct": 73,
+  "n": 80,
+  "macro_recall": 0.9125000238418579,
+  "confusion": [
+   [
+    20,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    14,
+    3,
+    0
+   ],
+   [
+    0,
+    0,
+    20,
+    0
+   ],
+   [
+    1,
+    0,
+    0,
+    19
+   ]
+  ]
+ },
+ "test": {
+  "correct": 72,
+  "n": 80,
+  "macro_recall": 0.8999999761581421,
+  "confusion": [
+   [
+    14,
+    0,
+    6,
+    0
+   ],
+   [
+    2,
+    18,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    20,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    20
+   ]
+  ]
+ },
+ "train_seconds": 43
+}

@@ -25,3 +25,5 @@ stage4_cnn/board/vivado/
 stage4_cnn/ddr_check/vivado/
 stage3_capture/captures_2/
 stage3_capture/captures_2_excluded/
+stage3_capture/captures.zip
+stage3_capture/captures_2.zip
