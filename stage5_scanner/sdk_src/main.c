@@ -3,7 +3,9 @@
  *
  *  Hardware (stage5_scanner bitstream):
  *    capture IP @ 0x43C0_0000 : 128x128 RGB frame, pixel word 0x00RRGGBB
- *    objdet  IP @ 0x43C2_0000 : background subtraction + TFT box (overlay OFF here, 5-A still open)
+ *    objdet  IP @ 0x43C2_0000 : background subtraction + TFT box. Threshold 120, min 10 blocks,
+ *                               box red for scissors / green otherwise, background learned at start-up
+ *                               and re-learned when the CNN says "empty" but blocks still changed
  *    textlcd IP @ 0x43C3_0000 : 10/19 lab IP, line 1 = reg0..3, line 2 = reg4..7,
  *                               4 chars per word, 1st char in [31:24]
  *    DDR3 1 GB on (program runs from DDR)
@@ -35,7 +37,26 @@
 
 #define OD_BASE         0x43C20000u
 #define OD_CTRL         (OD_BASE + 0x00u)
+#define OD_STATUS       (OD_BASE + 0x04u)
+#define OD_THRESH       (OD_BASE + 0x08u)
+#define OD_MINBLK       (OD_BASE + 0x0Cu)
+#define OD_COUNT        (OD_BASE + 0x18u)
+#define OD_COLOR        (OD_BASE + 0x1Cu)
 #define OD_ID           (OD_BASE + 0x20u)
+#define OD_LEARN        0x1u            /* CTRL bit0: learn the next frame as background */
+#define OD_ENABLE       0x2u            /* CTRL bit1: draw the box on the TFT            */
+#define OD_AUTO         0x4u            /* CTRL bit2: draw only while an object is there */
+
+/* box settings measured on the board (2026-12-07, camera fixed above the tray):
+ *   threshold 200 ignored shadows but missed the thin metal scissor blades,
+ *   120 boxed the whole scissors; min 10 blocks ignores small noise */
+#define OD_THRESH_DEF   120u
+#define OD_MINBLK_DEF   10u
+#define TFT_GREEN       0x07E0u         /* TFT RGB565 here: R=[4:0] G=[10:5] B=[15:11] */
+#define TFT_RED         0x001Fu
+/* re-learn the background when the CNN says "empty" this many times in a row
+ * while objdet still reports changed blocks (shadow / light / paper moved) */
+#define EMPTY_RELEARN_N 4
 
 #define LCD_BASE        0x43C30000u
 #define LCD_REG(n)      (LCD_BASE + 4u * (u32)(n))
@@ -190,6 +211,29 @@ static int argmax(void)
     return best;
 }
 
+static int empty_streak = 0;
+
+static void od_learn(const char *why)
+{
+    Xil_Out32(OD_CTRL, OD_ENABLE | OD_AUTO | OD_LEARN);
+    put_s("BG relearn ("); put_s(why); put_s(")\r\n");
+}
+
+/* box colour follows the CNN result; background re-learn on a stable "empty" */
+static void od_update(int best)
+{
+    const char *name = cnn_class_names[best];
+    Xil_Out32(OD_COLOR, s_eq(name, "scissors") ? TFT_RED : TFT_GREEN);
+    if (s_eq(name, "empty")) {
+        if (++empty_streak >= EMPTY_RELEARN_N) {
+            empty_streak = 0;
+            if (Xil_In32(OD_COUNT) > 0u) od_learn("empty tray but blocks changed");
+        }
+    } else {
+        empty_streak = 0;
+    }
+}
+
 static void predict_live(void)
 {
     XTime t0;
@@ -209,6 +253,7 @@ static void predict_live(void)
 
     best = argmax();
     lcd_show_result(best, ds_us + cnn_us);
+    od_update(best);
 
     put_s("PRED "); put_s(cnn_class_names[best]); put_c(' '); put_dec((u32)best);
     put_s("  logits");
@@ -243,6 +288,9 @@ static void print_status(int autorun)
     put_s("capture ID="); put_hex(Xil_In32(CAP_ID), 8);
     put_s(" objdet ID="); put_hex(Xil_In32(OD_ID), 8);
     put_s(" auto=");      put_c(autorun ? '1' : '0');
+    put_s(" box thresh="); put_dec(Xil_In32(OD_THRESH));
+    put_s(" minblk=");    put_dec(Xil_In32(OD_MINBLK));
+    put_s(" changed=");   put_dec(Xil_In32(OD_COUNT));
     put_s("  classes=");
     for (k = 0; k < CNN_CLASSES; k++) { put_s(cnn_class_names[k]); if (k + 1 < CNN_CLASSES) put_c(','); }
     put_s("\r\n");
@@ -253,12 +301,16 @@ int main(void)
     int autorun = 1;
 
     uart_init_fast();
-    Xil_Out32(OD_CTRL, 0u);                 /* TFT box overlay off (5-A not finished) */
     lcd_line(0, "AI SCANNER");
     lcd_line(1, "STARTING...");
-    put_s("\r\n=== STAGE5 SCANNER (B: CNN -> TEXT LCD)  UART 460800 ===\r\n");
+    /* TFT box: settings, then learn the (empty) tray as background */
+    Xil_Out32(OD_THRESH, OD_THRESH_DEF);
+    Xil_Out32(OD_MINBLK, OD_MINBLK_DEF);
+    Xil_Out32(OD_COLOR, TFT_GREEN);
+    put_s("\r\n=== STAGE5 SCANNER (CNN -> TEXT LCD + TFT BOX)  UART 460800 ===\r\n");
+    od_learn("start-up, keep the tray empty");
     print_status(autorun);
-    put_s("keys: a=auto on/off  l=auto on  p=predict once  c=capture  t=test vector  i=status\r\n");
+    put_s("keys: a=auto on/off  l=auto on  p=predict once  b=relearn background  c=capture  t=test vector  i=status\r\n");
 
     while (1) {
         if (XUartPs_IsReceiveData(UART_BASE)) {
@@ -271,6 +323,7 @@ int main(void)
                 break;
             case 'l': case 'L': autorun = 1; put_s("AUTO on\r\n"); break;
             case 'p': case 'P': predict_live(); break;
+            case 'b': case 'B': od_learn("key b"); break;
             case 'c': case 'C':
                 if (capture_frame() == 0) { read_frame(); send_frame(); }
                 else put_s("ERR timeout (camera not streaming?)\r\n");
