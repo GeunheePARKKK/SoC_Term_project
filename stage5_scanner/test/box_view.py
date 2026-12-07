@@ -96,7 +96,7 @@ def main():
     if found:
         d2.rectangle((x0, y0, x1, y1), outline=(0, 255, 0), width=2)
     d2.rectangle((CROP_X, CROP_Y, CROP_X + 255, CROP_Y + 255), outline=(120, 120, 255))
-    d2.text((4, 4), f"strong {n_s}  weak {n_w}  box {'x %d..%d y %d..%d' % (x0, x1, y0, y1) if found else 'none'}  "
+    d2.text((4, 4), f"strong {n_s}  weak {n_w}  box {'x %d..%d y %d..%d' % (x0, x1, y0, y1) if found else 'none'}{' (texture fallback)' if found == 2 else ''}  "
                     f"{' '.join(box[6:])}", fill=(255, 255, 255))
     img = img.resize((960, 544), Image.NEAREST)
     os.makedirs(os.path.join(HERE, "views"), exist_ok=True)

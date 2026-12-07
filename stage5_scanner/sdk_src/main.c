@@ -17,6 +17,7 @@
  *    class "empty" (nothing on the tray) : "AI SCANNER" / "READY - NO ITEM"
  *  UART1 460800 bps prints the same result line as stage 4 (tools/cnn_board.py still works):
  *    PRED <name> <k>  logits ...  cap_us .. ds_us .. cnn_us ..  box .. strong .. weak ..  raw <name>
+ *    box 0 = none, 1 = normal (strong group), 2 = fallback from texture only
  *    (<name> = majority of the last 3 predictions, raw = this frame alone; logits are this frame's)
  *  Keys: a = auto on/off, l = auto on, p = one prediction, c = capture frame, t = test vector, i = status
  */
@@ -283,6 +284,9 @@ static int od_read_map(void)
     return -1;
 }
 
+#define WEAK_MIN_BLOCKS 25          /* fallback box: texture group must have at least this many blocks */
+static int od_weak_fallback = 0;    /* 1 while the (voted) CNN result is an item, not "empty" */
+
 /* strong blocks -> groups grown through weak/strong neighbours (8-connected), up to GROW_MAX away.
  * Box = the LARGEST group (most strong blocks, at least MIN_STRONG). Returns 1 if a box was found. */
 static int od_find_box(u32 *x0, u32 *x1, u32 *y0, u32 *y1)
@@ -331,10 +335,40 @@ static int od_find_box(u32 *x0, u32 *x1, u32 *y0, u32 *y1)
             found = 1;
         }
     }
+    /* FALLBACK (2026-12-07): the CNN sees an item but there is no strong group (background was learned
+     * darker than the tray is now -> the item is not "darker enough"). Use the LARGEST group of
+     * texture blocks instead, if it is big enough (paper-edge lines after a tiny shift are ~15 blocks). */
+    if (!found && od_weak_fallback) {
+        int best_n = 0;
+        for (y = 0; y < N_BY; y++) for (x = 0; x < N_BX; x++) seen[y][x] = 0;
+        for (y = 0; y < N_BY; y++) for (x = 0; x < N_BX; x++) {
+            int head = 0, tail = 0, gx0 = N_BX, gx1 = -1, gy0 = N_BY, gy1 = -1;
+            if (lvl[y][x] == 0 || seen[y][x]) continue;
+            seen[y][x] = 1; queue_y[tail] = (u16)y; queue_x[tail] = (u16)x; tail++;
+            while (head < tail) {
+                int cy = queue_y[head], cx = queue_x[head], dy, dx; head++;
+                if (cx < gx0) gx0 = cx;
+                if (cx > gx1) gx1 = cx;
+                if (cy < gy0) gy0 = cy;
+                if (cy > gy1) gy1 = cy;
+                for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) {
+                    int ny = cy + dy, nx = cx + dx;
+                    if (ny < 0 || ny >= N_BY || nx < 0 || nx >= N_BX || lvl[ny][nx] == 0 || seen[ny][nx]) continue;
+                    seen[ny][nx] = 1;
+                    if (tail < QMAX) { queue_y[tail] = (u16)ny; queue_x[tail] = (u16)nx; tail++; }
+                }
+            }
+            if (tail >= WEAK_MIN_BLOCKS && tail > best_n) {
+                best_n = tail;
+                bx0 = gx0; bx1 = gx1; by0 = gy0; by1 = gy1;
+                found = 2;
+            }
+        }
+    }
     if (!found) return 0;
     *x0 = (u32)bx0 * 8u; *x1 = (u32)bx1 * 8u + 7u;
     *y0 = (u32)by0 * 8u; *y1 = (u32)by1 * 8u + 7u;
-    return 1;
+    return found;                           /* 1 = strong group, 2 = texture-only fallback */
 }
 
 static void od_learn(const char *why)
@@ -380,14 +414,40 @@ static void od_dump_map(void)
 }
 
 /* box colour follows the CNN result; background re-learn on a stable "empty" */
-static void od_update(int best, int raw)
+/* mean R+G+B (0..765) of the 128x128 capture: used to see whether the scene is still */
+static u32 frame_mean(void)
+{
+    u32 i, s = 0;
+    for (i = 0; i < CNN_CAPTURE_BYTES; i++) s += capture128[i];
+    return s / (CNN_CAPTURE_BYTES / 3u);
+}
+
+/* re-learn only when the empty frames are STILL: max-min of their mean R+G+B <= this.
+ * (2026-12-07: a hand reaching in / exposure settling while the CNN still said "empty" was learned as
+ *  a darker tray -> the scissors were not "darker enough" -> no strong blocks, no box) */
+#define STABLE_TOL 9u
+static u32 empty_mean[EMPTY_RELEARN_N];
+
+static void od_update(int best, int raw, u32 mean)
 {
     const char *name = cnn_class_names[best];
     Xil_Out32(OD_COLOR, s_eq(name, "scissors") ? TFT_RED : TFT_GREEN);
+    od_weak_fallback = !s_eq(name, "empty");
     if (s_eq(cnn_class_names[raw], "empty")) {          /* re-learn on RAW empties: already a streak */
+        empty_mean[empty_streak] = mean;
         if (++empty_streak >= EMPTY_RELEARN_N) {
+            u32 lo = empty_mean[0], hi = empty_mean[0];
+            int i;
+            for (i = 1; i < EMPTY_RELEARN_N; i++) {
+                if (empty_mean[i] < lo) lo = empty_mean[i];
+                if (empty_mean[i] > hi) hi = empty_mean[i];
+            }
             empty_streak = 0;
-            od_learn("empty tray");
+            if (hi - lo <= STABLE_TOL) {
+                od_learn("empty tray");
+            } else {
+                put_s("BG skip (scene moving, mean "); put_dec(lo); put_s(".."); put_dec(hi); put_s(")\r\n");
+            }
         }
     } else {
         empty_streak = 0;
@@ -416,7 +476,7 @@ static void predict_live(void)
     best = vote(raw);                       /* shown result = majority of the last 3 */
     lcd_show_result(best, ds_us + cnn_us);
     od_box_update();
-    od_update(best, raw);
+    od_update(best, raw, frame_mean());
 
     put_s("PRED "); put_s(cnn_class_names[best]); put_c(' '); put_dec((u32)best);
     put_s("  logits");
@@ -424,7 +484,7 @@ static void predict_live(void)
     put_s("  cap_us "); put_dec(cap_us);
     put_s(" ds_us ");   put_dec(ds_us);
     put_s(" cnn_us ");  put_dec(cnn_us);
-    put_s("  box ");    put_c(od_box_found ? '1' : '0');
+    put_s("  box ");    put_dec((u32)od_box_found);              /* 0 none, 1 normal, 2 texture fallback */
     if (od_box_found) {
         put_s(" x "); put_dec(box_x0); put_s(".."); put_dec(box_x1);
         put_s(" y "); put_dec(box_y0); put_s(".."); put_dec(box_y1);
