@@ -3,7 +3,8 @@
  *
  *  Hardware (stage5_scanner bitstream):
  *    capture IP @ 0x43C0_0000 : 128x128 RGB frame, pixel word 0x00RRGGBB
- *    objdet  IP @ 0x43C2_0000 : background subtraction + TFT box. Threshold 120, min 10 blocks,
+ *    objdet  IP @ 0x43C2_0000 (v2) : background subtraction + block map. The ARM grows strong blocks (>200)
+ *                               through connected weak blocks (>80, up to 16 blocks away) and sets the box,
  *                               box red for scissors / green otherwise, background learned at start-up
  *                               and re-learned when the CNN says "empty" but blocks still changed
  *    textlcd IP @ 0x43C3_0000 : 10/19 lab IP, line 1 = reg0..3, line 2 = reg4..7,
@@ -43,19 +44,33 @@
 #define OD_COUNT        (OD_BASE + 0x18u)
 #define OD_COLOR        (OD_BASE + 0x1Cu)
 #define OD_ID           (OD_BASE + 0x20u)
-#define OD_LEARN        0x1u            /* CTRL bit0: learn the next frame as background */
-#define OD_ENABLE       0x2u            /* CTRL bit1: draw the box on the TFT            */
-#define OD_AUTO         0x4u            /* CTRL bit2: draw only while an object is there */
+#define OD_THRESH_LO    (OD_BASE + 0x24u)
+#define OD_OVR_X        (OD_BASE + 0x28u)
+#define OD_OVR_Y        (OD_BASE + 0x2Cu)
+#define OD_MAPINFO      (OD_BASE + 0x30u)
+#define OD_MAP(i)       (OD_BASE + 0x400u + 4u * (u32)(i))
+#define OD_LEARN        0x1u            /* CTRL bit0: learn the next frame as background   */
+#define OD_ENABLE       0x2u            /* CTRL bit1: draw the box on the TFT              */
+#define OD_AUTO         0x4u            /* CTRL bit2: draw only while an object is there   */
+#define OD_OVR          0x8u            /* CTRL bit3: box comes from OVR_X/OVR_Y (the ARM) */
+#define OD_OVR_SHOW     0x10u           /* CTRL bit4: override box visible                 */
 
-/* box settings measured on the board (2026-12-07, camera fixed above the tray):
- *   threshold 200 ignored shadows but missed the thin metal scissor blades,
- *   120 boxed the whole scissors; min 10 blocks ignores small noise */
-#define OD_THRESH_DEF   120u
-#define OD_MINBLK_DEF   10u
+/* box = strong blocks + weak blocks connected to them (measured on the board 2026-12-07):
+ *   one threshold could not work: 200 ignored shadows (shadow diff <= 167) but missed thin metal
+ *   scissor blades, 120 caught the blades but also shadows -> box grew and shrank with shadows.
+ *   Now: strong > 200 starts an object, weak > 80 joins it only when connected to a strong block,
+ *   and at most GROW_MAX blocks (8 px each) away from one. Shadows away from the object are ignored. */
+#define OD_THRESH_DEF   200u            /* strong */
+#define OD_THRESH_LO_DEF 80u            /* weak   */
+#define OD_MINBLK_DEF   3u
+#define MIN_STRONG      4               /* a group needs this many strong blocks to count as an object */
+#define GROW_MAX        16              /* weak blocks join up to 16 blocks (128 px) from a strong one */
+#define N_BX            60
+#define N_BY            34
 #define TFT_GREEN       0x07E0u         /* TFT RGB565 here: R=[4:0] G=[10:5] B=[15:11] */
 #define TFT_RED         0x001Fu
 /* re-learn the background when the CNN says "empty" this many times in a row
- * while objdet still reports changed blocks (shadow / light / paper moved) */
+ * while the block map still shows changes (shadow / light / paper moved) */
 #define EMPTY_RELEARN_N 4
 
 #define LCD_BASE        0x43C30000u
@@ -212,11 +227,105 @@ static int argmax(void)
 }
 
 static int empty_streak = 0;
+static u32 od_ctrl = OD_ENABLE | OD_AUTO | OD_OVR;      /* box from the ARM, hidden until found */
+
+/* block map of the last complete frame: 0 none, 1 weak, 2 strong */
+static u8  lvl[N_BY][N_BX];
+static u8  dist[N_BY][N_BX];                             /* 255 = not reached */
+#define QMAX            (N_BY * N_BX * 4)   /* a block can be queued again when reached by a shorter path */
+static u16 queue_y[QMAX], queue_x[QMAX];
+static u32 map_strong, map_weak;
+
+static int od_read_map(void)
+{
+    int tries, w, k;
+    for (tries = 0; tries < 3; tries++) {
+        u32 info = Xil_In32(OD_MAPINFO), bank = info & 1u;
+        for (w = 0; w < 128; w++) {
+            u32 v = Xil_In32(OD_MAP(bank * 128u + (u32)w));
+            for (k = 0; k < 16; k++) {
+                int b = w * 16 + k;
+                if (b < N_BX * N_BY) lvl[b / N_BX][b % N_BX] = (u8)((v >> (2 * k)) & 3u);
+            }
+        }
+        if (Xil_In32(OD_MAPINFO) == info) return 0;     /* bank did not change while reading */
+    }
+    return -1;
+}
+
+/* strong blocks -> groups grown through weak/strong neighbours (8-connected), up to GROW_MAX away.
+ * Box = union of the groups that contain at least MIN_STRONG strong blocks. Returns 1 if a box was found. */
+static int od_find_box(u32 *x0, u32 *x1, u32 *y0, u32 *y1)
+{
+    static u8 seen[N_BY][N_BX];
+    int y, x, found = 0;
+    int bx0 = N_BX, bx1 = -1, by0 = N_BY, by1 = -1;
+    map_strong = map_weak = 0;
+    for (y = 0; y < N_BY; y++) for (x = 0; x < N_BX; x++) {
+        seen[y][x] = 0; dist[y][x] = 255;
+        if (lvl[y][x] == 2) map_strong++; else if (lvl[y][x] == 1) map_weak++;
+    }
+    for (y = 0; y < N_BY; y++) for (x = 0; x < N_BX; x++) {
+        int head = 0, tail = 0, strong = 0, gx0, gx1, gy0, gy1;
+        if (lvl[y][x] != 2 || seen[y][x]) continue;
+        /* 1) the strong group itself (strong blocks connected to each other) */
+        seen[y][x] = 1; dist[y][x] = 0; queue_y[tail] = (u16)y; queue_x[tail] = (u16)x; tail++;
+        while (head < tail) {
+            int cy = queue_y[head], cx = queue_x[head], dy, dx; head++;
+            strong += (lvl[cy][cx] == 2);
+            for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) {
+                int ny = cy + dy, nx = cx + dx, nd = dist[cy][cx] + 1;
+                if (ny < 0 || ny >= N_BY || nx < 0 || nx >= N_BX || lvl[ny][nx] == 0) continue;
+                if (lvl[ny][nx] == 2) nd = 0;                           /* strong resets the distance */
+                if (nd > GROW_MAX || (seen[ny][nx] && dist[ny][nx] <= nd)) continue;
+                seen[ny][nx] = 1; dist[ny][nx] = (u8)nd;
+                queue_y[tail] = (u16)ny; queue_x[tail] = (u16)nx; tail++;
+                if (tail >= QMAX) tail = QMAX - 1;                      /* never overflow */
+            }
+        }
+        if (strong < MIN_STRONG) continue;
+        /* 2) bounding box of everything reached */
+        gx0 = N_BX; gx1 = -1; gy0 = N_BY; gy1 = -1;
+        for (head = 0; head < tail; head++) {
+            int cy = queue_y[head], cx = queue_x[head];
+            if (cx < gx0) gx0 = cx;
+            if (cx > gx1) gx1 = cx;
+            if (cy < gy0) gy0 = cy;
+            if (cy > gy1) gy1 = cy;
+        }
+        if (gx0 < bx0) bx0 = gx0;
+        if (gx1 > bx1) bx1 = gx1;
+        if (gy0 < by0) by0 = gy0;
+        if (gy1 > by1) by1 = gy1;
+        found = 1;
+    }
+    if (!found) return 0;
+    *x0 = (u32)bx0 * 8u; *x1 = (u32)bx1 * 8u + 7u;
+    *y0 = (u32)by0 * 8u; *y1 = (u32)by1 * 8u + 7u;
+    return 1;
+}
 
 static void od_learn(const char *why)
 {
-    Xil_Out32(OD_CTRL, OD_ENABLE | OD_AUTO | OD_LEARN);
+    Xil_Out32(OD_CTRL, od_ctrl | OD_LEARN);
     put_s("BG relearn ("); put_s(why); put_s(")\r\n");
+}
+
+/* read the block map, compute the box, hand it to the TFT overlay */
+static int od_box_found = 0;
+static void od_box_update(void)
+{
+    u32 x0, x1, y0, y1;
+    if (od_read_map() != 0) return;
+    od_box_found = od_find_box(&x0, &x1, &y0, &y1);
+    if (od_box_found) {
+        Xil_Out32(OD_OVR_X, (x1 << 16) | x0);
+        Xil_Out32(OD_OVR_Y, (y1 << 16) | y0);
+        od_ctrl |= OD_OVR_SHOW;
+    } else {
+        od_ctrl &= ~OD_OVR_SHOW;
+    }
+    Xil_Out32(OD_CTRL, od_ctrl);
 }
 
 /* box colour follows the CNN result; background re-learn on a stable "empty" */
@@ -227,7 +336,7 @@ static void od_update(int best)
     if (s_eq(name, "empty")) {
         if (++empty_streak >= EMPTY_RELEARN_N) {
             empty_streak = 0;
-            if (Xil_In32(OD_COUNT) > 0u) od_learn("empty tray but blocks changed");
+            if (map_strong > 0u || map_weak > 20u) od_learn("empty tray but blocks changed");
         }
     } else {
         empty_streak = 0;
@@ -240,6 +349,7 @@ static void predict_live(void)
     u32 cap_us, ds_us, cnn_us;
     int k, best;
 
+    od_box_update();                        /* box twice per loop: before and after the CNN */
     XTime_GetTime(&t0);
     if (capture_frame() != 0) { put_s("ERR timeout (camera not streaming?)\r\n"); lcd_line(0, "CAMERA ERROR"); return; }
     read_frame();
@@ -253,6 +363,7 @@ static void predict_live(void)
 
     best = argmax();
     lcd_show_result(best, ds_us + cnn_us);
+    od_box_update();
     od_update(best);
 
     put_s("PRED "); put_s(cnn_class_names[best]); put_c(' '); put_dec((u32)best);
@@ -261,6 +372,9 @@ static void predict_live(void)
     put_s("  cap_us "); put_dec(cap_us);
     put_s(" ds_us ");   put_dec(ds_us);
     put_s(" cnn_us ");  put_dec(cnn_us);
+    put_s("  box ");    put_c(od_box_found ? '1' : '0');
+    put_s(" strong ");  put_dec(map_strong);
+    put_s(" weak ");    put_dec(map_weak);
     put_s("\r\n");
 }
 
@@ -305,6 +419,7 @@ int main(void)
     lcd_line(1, "STARTING...");
     /* TFT box: settings, then learn the (empty) tray as background */
     Xil_Out32(OD_THRESH, OD_THRESH_DEF);
+    Xil_Out32(OD_THRESH_LO, OD_THRESH_LO_DEF);
     Xil_Out32(OD_MINBLK, OD_MINBLK_DEF);
     Xil_Out32(OD_COLOR, TFT_GREEN);
     put_s("\r\n=== STAGE5 SCANNER (CNN -> TEXT LCD + TFT BOX)  UART 460800 ===\r\n");
@@ -334,6 +449,7 @@ int main(void)
             }
         }
         if (autorun) predict_live();
+        else         od_box_update();       /* keep the box live even with the CNN paused */
     }
     return 0;
 }

@@ -15,10 +15,20 @@
 //    box_en, box_x0/x1/y0/y1 (pixel coords 0..479 / 0..271), box_color, box_tog
 //    box_tog toggles every time new box values are latched (for CDC)
 //
-//  AXI4-Lite slave registers (8-bit address)
+//  AXI4-Lite slave registers (12-bit address)
 //    0x00 CTRL    RW : bit0 = 1 -> learn background (write-1, self clearing)
 //                      bit1 = overlay enable   (reset 1)
 //                      bit2 = auto: draw only while an object is present (reset 1)
+//                      bit3 = override: the box comes from OVR_X/OVR_Y (set by the ARM) (reset 0)
+//                      bit4 = override box visible (reset 0)
+//    0x24 THRESH_LO RW : weak-change threshold for the block map (reset 60)
+//    0x28 OVR_X   RW : {x1[15:0], x0[15:0]}  box from the ARM (pixels)
+//    0x2C OVR_Y   RW : {y1[15:0], y0[15:0]}
+//    0x30 MAPINFO R  : bit0 = bank holding the last COMPLETE frame's block map, [31:16] frame count then
+//    0x400 + 4*i  R  : block map, 256 words = 2 banks x 128 words (bank b: i = b*128 + w).
+//                      Word w holds blocks 16w..16w+15 (block = band*60 + column, 2040 blocks),
+//                      2 bits each (block k at bits 2*(k%16)+1:2*(k%16)):
+//                      2 = diff > THRESH (strong), 1 = diff > THRESH_LO (weak), 0 = no change
 //    0x04 STATUS  R  : bit0 present, bit1 background valid, bit2 learning,
 //                      [31:16] processed frame count
 //    0x08 THRESH  RW : block difference threshold (reset 60)
@@ -31,7 +41,7 @@
 //------------------------------------------------------------------------------
 module objdet_v1_0 #(
     parameter integer C_S00_AXI_DATA_WIDTH = 32,
-    parameter integer C_S00_AXI_ADDR_WIDTH = 8
+    parameter integer C_S00_AXI_ADDR_WIDTH = 12
 )(
     // camera pixel stream
     input  wire                                 pclk,
@@ -88,38 +98,48 @@ module objdet_v1_0 #(
     // AXI domain registers
     //==========================================================================
     reg        learn_tog;
-    reg        cfg_enable, cfg_auto;
-    reg [15:0] cfg_thresh;
+    reg        cfg_enable, cfg_auto, cfg_ovr, cfg_ovr_show;
+    reg [15:0] cfg_thresh, cfg_thresh_lo;
     reg  [7:0] cfg_minblk;
     reg [15:0] cfg_color;
+    reg  [8:0] cfg_ox0, cfg_ox1, cfg_oy0, cfg_oy1;
 
     // status from the pclk domain (quasi-static, double registered)
-    reg        st_present, st_bgvalid, st_learning;
-    reg [15:0] st_frames;
+    reg        st_present, st_bgvalid, st_learning, st_mapbank;
+    reg [15:0] st_frames, st_mapframes;
     reg  [8:0] st_x0, st_x1, st_y0, st_y1;
     reg [11:0] st_count;
 
-    wire [5:0] wa = s00_axi_awaddr[7:2];
-    wire [5:0] ra = s00_axi_araddr[7:2];
+    // block map: written in the pclk domain, read asynchronously from the AXI side
+    (* ram_style = "distributed" *) reg [31:0] map_mem [0:255];
+
+    wire [9:0] wa = s00_axi_awaddr[11:2];
+    wire [9:0] ra = s00_axi_araddr[11:2];
 
     always @(posedge aclk) begin
         if (!arstn) begin
             s00_axi_awready <= 1'b0; s00_axi_wready <= 1'b0; s00_axi_bvalid <= 1'b0;
             learn_tog  <= 1'b0;
-            cfg_enable <= 1'b1; cfg_auto <= 1'b1;
-            cfg_thresh <= 16'd60; cfg_minblk <= 8'd3; cfg_color <= 16'h07E0;
+            cfg_enable <= 1'b1; cfg_auto <= 1'b1; cfg_ovr <= 1'b0; cfg_ovr_show <= 1'b0;
+            cfg_thresh <= 16'd60; cfg_thresh_lo <= 16'd60; cfg_minblk <= 8'd3; cfg_color <= 16'h07E0;
+            cfg_ox0 <= 9'd0; cfg_ox1 <= 9'd0; cfg_oy0 <= 9'd0; cfg_oy1 <= 9'd0;
         end else begin
             if (!s00_axi_awready && s00_axi_awvalid && s00_axi_wvalid && !s00_axi_bvalid) begin
                 s00_axi_awready <= 1'b1; s00_axi_wready <= 1'b1; s00_axi_bvalid <= 1'b1;
                 case (wa)
-                    6'd0: begin
+                    10'd0: begin
                         if (s00_axi_wdata[0]) learn_tog <= ~learn_tog;
-                        cfg_enable <= s00_axi_wdata[1];
-                        cfg_auto   <= s00_axi_wdata[2];
+                        cfg_enable   <= s00_axi_wdata[1];
+                        cfg_auto     <= s00_axi_wdata[2];
+                        cfg_ovr      <= s00_axi_wdata[3];
+                        cfg_ovr_show <= s00_axi_wdata[4];
                     end
-                    6'd2: cfg_thresh <= s00_axi_wdata[15:0];
-                    6'd3: cfg_minblk <= s00_axi_wdata[7:0];
-                    6'd7: cfg_color  <= s00_axi_wdata[15:0];
+                    10'd2:  cfg_thresh    <= s00_axi_wdata[15:0];
+                    10'd3:  cfg_minblk    <= s00_axi_wdata[7:0];
+                    10'd7:  cfg_color     <= s00_axi_wdata[15:0];
+                    10'd9:  cfg_thresh_lo <= s00_axi_wdata[15:0];
+                    10'd10: begin cfg_ox0 <= s00_axi_wdata[8:0]; cfg_ox1 <= s00_axi_wdata[24:16]; end
+                    10'd11: begin cfg_oy0 <= s00_axi_wdata[8:0]; cfg_oy1 <= s00_axi_wdata[24:16]; end
                     default: ;
                 endcase
             end else begin
@@ -136,16 +156,22 @@ module objdet_v1_0 #(
             if (!s00_axi_arready && s00_axi_arvalid && !s00_axi_rvalid) begin
                 s00_axi_arready <= 1'b1;
                 s00_axi_rvalid  <= 1'b1;
-                case (ra)
-                    6'd0: s00_axi_rdata <= {29'd0, cfg_auto, cfg_enable, 1'b0};
-                    6'd1: s00_axi_rdata <= {st_frames, 13'd0, st_learning, st_bgvalid, st_present};
-                    6'd2: s00_axi_rdata <= {16'd0, cfg_thresh};
-                    6'd3: s00_axi_rdata <= {24'd0, cfg_minblk};
-                    6'd4: s00_axi_rdata <= {7'd0, st_x1, 7'd0, st_x0};
-                    6'd5: s00_axi_rdata <= {7'd0, st_y1, 7'd0, st_y0};
-                    6'd6: s00_axi_rdata <= {20'd0, st_count};
-                    6'd7: s00_axi_rdata <= {16'd0, cfg_color};
-                    6'd8: s00_axi_rdata <= 32'h0BDE0001;
+                if (ra[8])                                    // 0x400..0x7FF : block map
+                    s00_axi_rdata <= map_mem[ra[7:0]];
+                else case (ra)
+                    10'd0:  s00_axi_rdata <= {27'd0, cfg_ovr_show, cfg_ovr, cfg_auto, cfg_enable, 1'b0};
+                    10'd1:  s00_axi_rdata <= {st_frames, 13'd0, st_learning, st_bgvalid, st_present};
+                    10'd2:  s00_axi_rdata <= {16'd0, cfg_thresh};
+                    10'd3:  s00_axi_rdata <= {24'd0, cfg_minblk};
+                    10'd4:  s00_axi_rdata <= {7'd0, st_x1, 7'd0, st_x0};
+                    10'd5:  s00_axi_rdata <= {7'd0, st_y1, 7'd0, st_y0};
+                    10'd6:  s00_axi_rdata <= {20'd0, st_count};
+                    10'd7:  s00_axi_rdata <= {16'd0, cfg_color};
+                    10'd8:  s00_axi_rdata <= 32'h0BDE0002;      // ID: v2 (block map + override)
+                    10'd9:  s00_axi_rdata <= {16'd0, cfg_thresh_lo};
+                    10'd10: s00_axi_rdata <= {7'd0, cfg_ox1, 7'd0, cfg_ox0};
+                    10'd11: s00_axi_rdata <= {7'd0, cfg_oy1, 7'd0, cfg_oy0};
+                    10'd12: s00_axi_rdata <= {st_mapframes, 15'd0, st_mapbank};
                     default: s00_axi_rdata <= 32'd0;
                 endcase
             end else begin
@@ -167,16 +193,27 @@ module objdet_v1_0 #(
     wire learn_pulse = learn_sync[2] ^ learn_sync[1];
 
     // configuration (changes rarely; double registered)
-    reg [15:0] p_thresh_m, p_thresh;
+    reg [15:0] p_thresh_m, p_thresh, p_tlo_m, p_tlo;
     reg  [7:0] p_minblk_m, p_minblk;
     reg [15:0] p_color_m,  p_color;
     reg  [1:0] p_en_m, p_en;              // {auto, enable}
+    reg  [1:0] p_ov_m, p_ov;              // {override visible, override}
+    reg [35:0] p_obox_m, p_obox;          // {oy1, oy0, ox1, ox0}
     always @(posedge pclk) begin
         p_thresh_m <= cfg_thresh; p_thresh <= p_thresh_m;
+        p_tlo_m    <= cfg_thresh_lo; p_tlo <= p_tlo_m;
         p_minblk_m <= cfg_minblk; p_minblk <= p_minblk_m;
         p_color_m  <= cfg_color;  p_color  <= p_color_m;
         p_en_m     <= {cfg_auto, cfg_enable}; p_en <= p_en_m;
+        p_ov_m     <= {cfg_ovr_show, cfg_ovr}; p_ov <= p_ov_m;
+        p_obox_m   <= {cfg_oy1, cfg_oy0, cfg_ox1, cfg_ox0}; p_obox <= p_obox_m;
     end
+
+    // block map writer (pclk)
+    reg        map_we;
+    reg  [7:0] map_waddr;
+    reg [31:0] map_wdata;
+    always @(posedge pclk) if (map_we) map_mem[map_waddr] <= map_wdata;
 
     // background memory : 2040 x 24 (R8,G8,B8)
     (* ram_style = "block" *) reg [23:0] bg_mem [0:2047];
@@ -238,11 +275,24 @@ module objdet_v1_0 #(
     wire  [7:0] d_b  = (av_b > bg_b) ? (av_b - bg_b) : (bg_b - av_b);
     wire  [9:0] diff = d_r + d_g + d_b;
     wire        changed = bg_valid && !learning && (diff > p_thresh[9:0]);
+    wire        weak    = bg_valid && !learning && (diff > p_tlo[9:0]);
+    wire  [1:0] lvl     = changed ? 2'd2 : weak ? 2'd1 : 2'd0;
+
+    // block map state
+    reg  [31:0] map_acc;                   // 16 blocks x 2 bits being collected
+    reg         bank_w;                    // bank being written this frame
+    reg         map_bank;                  // bank holding the last complete frame
+    reg  [15:0] map_frames;
+    wire [10:0] blk_idx  = pband_base + pi;                    // 0..2039, raster order
+    wire [31:0] acc_next = map_acc | ({30'd0, lvl} << {blk_idx[3:0], 1'b0});
+    wire        last_blk = (pband == N_BY - 1) && (pi == N_BX - 1);
 
     integer i;
     always @(posedge pclk) begin
-        bg_we <= 1'b0;
+        bg_we  <= 1'b0;
+        map_we <= 1'b0;
         if (prst) begin
+            map_acc <= 32'd0; bank_w <= 1'b0; map_bank <= 1'b1; map_frames <= 16'd0;
             x <= 9'd0; y <= 9'd0; band_end <= 1'b0; band_y <= 6'd0;
             pst <= 2'd0; pi <= 6'd0; pband <= 6'd0; pband_base <= 11'd0;
             learn_pending <= 1'b0; learning <= 1'b0; bg_valid <= 1'b0;
@@ -304,6 +354,15 @@ module objdet_v1_0 #(
             case (pst)
                 2'd1: pst <= 2'd2;                 // bg_q valid next cycle
                 2'd2: begin
+                    // block map: collect 16 blocks per word, write a word every 16 blocks / at the last block
+                    if (blk_idx[3:0] == 4'd15 || last_blk) begin
+                        map_we    <= 1'b1;
+                        map_waddr <= {bank_w, blk_idx[10:4]};
+                        map_wdata <= acc_next;
+                        map_acc   <= 32'd0;
+                    end else begin
+                        map_acc   <= acc_next;
+                    end
                     if (learning) begin
                         bg_we    <= 1'b1;
                         bg_waddr <= pband_base + pi;
@@ -337,6 +396,15 @@ module objdet_v1_0 #(
                             end
                             box_en    <= p_en[0] && bg_valid && !learning &&
                                          (!p_en[1] || (cnt >= {4'd0, p_minblk}));
+                            if (p_ov[0]) begin                 // box from the ARM (block map + connectivity)
+                                box_x0 <= p_obox[8:0];   box_x1 <= p_obox[17:9];
+                                box_y0 <= p_obox[26:18]; box_y1 <= p_obox[35:27];
+                                box_en <= p_en[0] && p_ov[1];
+                            end
+                            // block map of this frame is complete -> publish its bank, write the other next
+                            map_bank   <= bank_w;
+                            map_frames <= frames + 16'd1;
+                            bank_w     <= ~bank_w;
                             box_color <= p_color;
                             box_tog   <= ~box_tog;
                             minbx <= 6'd63; maxbx <= 6'd0; minby <= 6'd63; maxby <= 6'd0;
@@ -356,11 +424,13 @@ module objdet_v1_0 #(
     //==========================================================================
     // status to the AXI domain (quasi-static values, 2-stage registers)
     //==========================================================================
-    reg        m_present, m_bgvalid, m_learning;
-    reg [15:0] m_frames;
+    reg        m_present, m_bgvalid, m_learning, m_mapbank;
+    reg [15:0] m_frames, m_mapframes;
     reg  [8:0] m_x0, m_x1, m_y0, m_y1;
     reg [11:0] m_count;
     always @(posedge aclk) begin
+        m_mapbank <= map_bank; st_mapbank <= m_mapbank;
+        m_mapframes <= map_frames; st_mapframes <= m_mapframes;
         m_present <= present;  m_bgvalid <= bg_valid; m_learning <= learning | learn_pending;
         m_frames  <= frames;   m_count   <= last_cnt;
         m_x0 <= box_x0; m_x1 <= box_x1; m_y0 <= box_y0; m_y1 <= box_y1;
