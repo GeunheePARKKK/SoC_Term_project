@@ -16,7 +16,7 @@
 | 2 ✅ | Zynq PS가 포함된 새 프로젝트로 카메라 경로 이식 | PS Hello World + TFT 영상 동시 동작 |
 | 3 ✅ | capture IP (128x128, 가운데 256x256을 2x2 평균) + UART 전송 | PC에서 128x128 PNG가 저장된다 |
 | 4 ✅ | 데이터 수집 → PyTorch 학습 → C 추론 포팅 | 보드 추론 결과 = PC 결과 (42/42 일치, 추론 약 10 ms) |
-| 5 🔧 | objdet IP(물체 감지 + 위치), TFT 2D 박스, textlcd IP, alert IP 통합 | 물건 올리면 TFT에 박스, LCD 표시 + 경보 (5-B LCD ✅, 노트북 경보음 ✅, 5-A TFT 박스 ✅ 12/07) |
+| 5 🔧 | objdet IP(물체 감지 + 위치), TFT 2D 박스, textlcd IP, alert IP 통합 | 물건 올리면 TFT에 박스, LCD 표시 + 경보 (5-B LCD ✅, 노트북 경보음 ✅, 5-A TFT 박스 + 이름표 ✅ 12/07) |
 | 6 | 환경 고정 후 재학습, 시연 리허설, 발표 자료 | 연속 시연 성공 |
 
 ## 지금 보드에서 쓰는 CNN 모델 (2026-12-07 기준)
@@ -579,6 +579,7 @@ A. 가능. 색 히스토그램 + k-NN(또는 작은 MLP)으로 후퇴 가능. ca
 | STABLE_TOL | 9 | 재학습할 `empty` 3장의 평균 R+G+B 차이 허용치 (넘으면 건너뜀) | |
 | WEAK_MIN_BLOCKS | 25 | 무늬 안전장치 박스의 최소 블록 수 | |
 | VOTE_N / VOTE_NEED | 3 / 2 | 판정 다수결 | |
+| BOX_MARGIN | 4 | 박스를 물건보다 사방으로 넓히는 픽셀 | |
 
 `m` 키 = 블록 지도 출력 (box_view.py가 사용).
 
@@ -599,6 +600,31 @@ A. 가능. 색 히스토그램 + k-NN(또는 작은 MLP)으로 후퇴 가능. ca
 | v2 | 0x0BDE0002 | 블록 지도(진함/옅음) 0x400~, ARM 박스(OVR_X/Y) | 4.164 / 2.580 ns |
 | v3 | 0x0BDE0003 | 블록 무늬(초록 분산) 저장·비교, TEX 레지스터 | 1.938 / 3.186 ns |
 | v4 | 0x0BDE0004 | 어두워진 것만 진함 | 1.533 / 2.756 ns |
+| v5 | 0x0BDE0005 | 이름표 글자 레지스터 0x38~0x44 → `box_label` (TFT 꾸미기) | 1.600 / 2.071 ns |
+
+### 5-A3. TFT 박스 꾸미기 (2026-12-07) — ✅ 이름표 + 부드러운 움직임
+직사각형 테두리만 있던 박스에 **클래스 이름표**를 붙이고, 판정마다 툭툭 튀던 박스가 **미끄러지듯** 따라가게 했다.
+
+| 항목 | 방법 | 어디서 |
+|---|---|---|
+| 이름표 | 박스 위에 박스 색 띠 + `SCISSORS DANGER` / `PHONE SAFE` / `WALLET SAFE` (등급은 Text LCD와 같은 기준). 빨강 띠는 흰 글자, 초록 띠는 검은 글자 (밝은 초록 위 흰 글자는 안 보여서) | ARM이 objdet **v5** LABEL 레지스터(0x38~0x44, 16글자)에 씀 → 박스와 같이 `box_label[127:0]`로 TFT 로직까지 |
+| 글자 모양 | 강의자료 **ch14_pl_ascii의 8x8 글자 ROM**에서 20h~5Fh(대문자·숫자·기호)만 뽑아 [`src/label_font_pkg.vhd`](stage5_scanner/src/label_font_pkg.vhd)로 만듦, 2배(글자당 16x16) | `RAM_to_TFTLCD.vhd` |
+| 부드러운 움직임 | TFT가 화면을 그릴 때마다(약 60번/초) 표시 박스를 새 박스 쪽으로 **남은 거리의 1/4씩**(최소 1픽셀) 이동. 박스가 없다가 나타날 때는 바로 그 자리 | `RAM_to_TFTLCD.vhd` |
+| 여백·두께 | 물건보다 사방 4픽셀 넓게, 테두리 3픽셀 | ARM (`BOX_MARGIN`) / TFT 로직 |
+
+**TFT 패널은 화면을 180도 돌려서 보여준다.** 래스터 (0,0)이 유리의 오른쪽 아래다. 박스는 카메라 영상과 같은 좌표라 원래 물건 위에 맞게 나왔지만, 처음 넣은 이름표는 박스 아래에 거꾸로 나왔다 → 위아래를 뒤집었더니 이번엔 좌우가 거울처럼 나옴 → 둘 다 뒤집어서 해결.
+- 패널에서 "박스 위" = 래스터 y1 다음 줄들, 글자 줄 순서 반전
+- 패널에서 "박스 왼쪽 끝" = 래스터 x1, 띠는 래스터 x=0 쪽으로 자람, 글자 순서와 모양 좌우 반전
+- 박스가 화면 위 끝이면 띠를 박스 안쪽에, 오른쪽 끝이면 화면 안으로 밀어 넣음
+
+시뮬레이션: [`sim/tb_tft_label.vhd`](stage5_scanner/sim/tb_tft_label.vhd)가 TFT 한 화면을 통째로 파일로 쓰고 [`sim/render_tft.py`](stage5_scanner/sim/render_tft.py)가 **패널에서 보이는 방향(180도)** 으로 PNG를 그린다. 빨강/초록 이름표, 모서리 위치, 박스가 x 100 → 200으로 바뀔 때 125 → 143 → 157 → … → 197로 미끄러지는 것을 빌드 전에 확인했다.
+```
+xvhdl -2008 ../src/label_font_pkg.vhd ../src/RAM_to_TFTLCD.vhd tb_tft_label.vhd
+xelab tb_tft_label -s tbtft & xsim tbtft -R
+py -3 render_tft.py . png
+```
+- 문구는 ARM(`od_set_label`)만 고치면 바뀐다(FPGA 다시 빌드 불필요). 미끄러지는 속도·글자 크기는 FPGA 수정
+- 빌드 중 겪은 것: `package_ip.tcl`이 `Failed to load feature 'ipservices'`로 IP를 못 묶은 채 넘어가서 블록 디자인이 새 포트(`box_label`)를 못 찾고 빌드 실패 → `package_ip.tcl`만 다시 실행하니 정상 (일시적인 Vivado 오류, 이전에도 한 번 있었음)
 
 ### 5-B. textlcd IP (기존 ip_repo 재사용)
 - 1행: 클래스와 신뢰도 `SCISSORS   94%`
