@@ -6,6 +6,35 @@
 >
 > 이 문서는 1단계부터 끝까지의 작업 순서와, 진행 중 실제로 막혔던 질문·에러와 해결책을 함께 기록한다.
 
+## 🎬 시연 빠른 안내 (최종 버전)
+
+**직접 여는 파일** (`vivado/` 폴더는 GitHub에 없음 → 새 PC면 [stage5_scanner/README.md](stage5_scanner/README.md)의 빌드 명령을 먼저 실행)
+
+| 무엇 | 위치 | 역할 |
+|---|---|---|
+| Vivado 프로젝트 (PL) | `stage5_scanner\vivado\stage5.xpr` | FPGA 회로 → `term_top.bit` |
+| SDK 워크스페이스 (PS) | `stage5_scanner\vivado\sw` (안의 `scanner_app`) | ARM 프로그램(CNN 포함) → `scanner_app.elf` |
+| 완성 파일 | `stage5_scanner\bitstream\` (`term_top.bit`, `term_top.hdf`, `scanner_app.elf`) | 보드에 굽는 최종 결과물 |
+| CNN 모델 | `stage4_cnn\train_128\final\` | elf 안에 같이 컴파일됨 |
+
+**시연 순서 A — GUI**
+1. 보드 전원 켜기 (JTAG + UART USB 연결)
+2. Vivado에서 `stage5.xpr` 열기 → `Open Hardware Manager` → `Auto Connect` → `Program Device` (`bitstream\term_top.bit`) → `Close Hardware Manager`
+3. `File` → `Launch SDK` → **Exported location = `stage5_scanner\bitstream`, Workspace = `stage5_scanner\vivado\sw`로 바꿈** (기본값이면 빈 SDK가 뜸)
+4. SDK에서 `scanner_app` 오른쪽 클릭 → `Run As` (디버깅은 `Debug As`) → `Launch on Hardware (System Debugger)`
+5. 노트북 경보: 저장소 맨 위 폴더에서 `py -3 stage4_cnn\board\tools\cnn_board.py --port COM23 live --alarm`
+
+**시연 순서 B — 터미널 3개**
+1. `C:\Xilinx\SDK\2019.1\bin\hw_server.bat` (창 닫지 않기)
+2. `stage5_scanner` 폴더에서 `C:\Xilinx\SDK\2019.1\bin\xsct.bat run_scanner.tcl` (`scanner_app running` 나오면 끝)
+3. 위 A-5와 같은 경보 명령 (창 닫지 않기)
+
+**주의**
+- 시작할 때 카메라 앞을 **비워 둔 상태**로 실행 (배경 학습). 장소·조명이 바뀌면 시연 전에 한 번 확인
+- FPGA는 전원 켤 때마다 한 번 굽는다 (전원 끄면 지워짐). 회로 수정 = Vivado 비트스트림부터, `main.c`만 수정 = SDK 빌드만
+- COM 번호는 장치 관리자에서 확인. SDK Terminal과 `cnn_board.py`는 같은 COM 포트를 동시에 못 씀
+- SDK 안의 `main.c`는 `stage5_scanner\sdk_src\main.c`의 복사본 → 원본을 고쳐야 GitHub에 남음
+
 ---
 
 ## 전체 흐름 한눈에 보기
